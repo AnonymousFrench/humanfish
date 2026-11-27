@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 from pathlib import Path
 from typing import Any
 
 import chess
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -18,9 +20,10 @@ from live_wcc import LiveWCCTracker
 from predictor import HumanFishPredictor
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-TRACES_PATH = BASE_DIR / "artifacts" / "humanfish_traces.json"
-FALLBACK_TRACES_PATH = BASE_DIR / "artifacts" / "enriched_supergm_traces_v2.json"
-REPORT_PATH = BASE_DIR / "artifacts" / "eval_report_v2.json"
+ARTIFACTS = BASE_DIR / "artifacts"
+TRACES_PATH = ARTIFACTS / "humanfish_traces.json"
+FALLBACK_TRACES_PATH = ARTIFACTS / "enriched_supergm_traces_v2.json"
+REPORT_PATH = ARTIFACTS / "eval_report_v2.json"
 INDEX_PATH = BASE_DIR / "src" / "static" / "index.html"
 METHODOLOGY_PATH = BASE_DIR / "src" / "static" / "methodology.html"
 PIECES_DIR = BASE_DIR / "src" / "static" / "pieces"
@@ -39,6 +42,14 @@ DOWNLOAD_FILES: dict[str, Path] = {
 }
 
 app = FastAPI(title="HumanFish")
+_extra_origins = [o.strip() for o in os.environ.get("HUMANFISH_CORS_ORIGINS", "").split(",") if o.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://tichess.vercel.app", *_extra_origins],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
+)
 if PIECES_DIR.exists():
     app.mount("/pieces", StaticFiles(directory=str(PIECES_DIR)), name="pieces")
 

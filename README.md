@@ -39,11 +39,16 @@
    pip install --no-deps "git+https://github.com/ChessDS/chessds-dsc.git@v0.1.0"
    ```
 2. Download Stockfish 19 (`sf_19`) and place it at `bin/stockfish/stockfish-linux-x86-64-universal` (or pass `sf_path=...` to `HumanFishPredictor`).
-3. Download `humanfish_cpu_bundle.joblib` and `humanfish_move_policy.joblib` into `artifacts/` (`DSC-150M` downloads automatically from Hugging Face `ChessDS/DSC-150M` on first run).
-4. Start the viewer:
+3. Download `humanfish_cpu_bundle.joblib` (from this repository's [v1.0.0-archive release](https://github.com/AnonymousFrench/humanfish/releases/tag/v1.0.0-archive)) into `artifacts/` (`humanfish_move_policy.joblib` and the audit JSONs are already included in `artifacts/`, and `DSC-150M` downloads automatically from Hugging Face `ChessDS/DSC-150M` on first run).
+4. Start the viewer & API (CORS is enabled for `https://tichess.vercel.app` and `localhost`, or set `HUMANFISH_CORS_ORIGINS`):
    ```bash
    uvicorn webapp:app --app-dir src --host 0.0.0.0 --port 8842
    ```
+
+## Archived Artifacts
+All downloadable artifacts from `https://humanfish.vercel.app/methodology` (captured 2026-11-27) are preserved in this repository:
+- **In Git (`artifacts/`):** `humanfish_move_policy.joblib`, `audit_report_dev.json`, `move_policy_audit.json`, `prospective_nov2026_report.json`, `audit_extra.json`, `eval_report_v2.json`.
+- **In Release [`v1.0.0-archive`](https://github.com/AnonymousFrench/humanfish/releases/tag/v1.0.0-archive):** `humanfish_cpu_bundle.joblib`, `humanfish_full_ensemble.tar.gz`, `humanfish_traces.json`, `humanfish_move_policy.joblib`, `humanfish-source.tar.gz`, and all audit JSON files.
 
 ## License
 All of our code in this repository should be considered public domain. Upstream engines and pretrained weights (Stockfish 19, Leela Chess Zero, ChessDS `DSC-150M`, and Lichess Broadcast data) retain their respective licenses.
