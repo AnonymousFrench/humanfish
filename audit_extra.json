@@ -1,0 +1,363 @@
+{
+  "time_control_mix": {
+    "train": {
+      "n": 509599,
+      "n_games": 84979,
+      "classical_n": 314794,
+      "classical_pct": 61.8,
+      "rapid_n": 85389,
+      "rapid_pct": 16.8,
+      "blitz_n": 109416,
+      "blitz_pct": 21.5
+    },
+    "val": {
+      "n": 21957,
+      "n_games": 3663,
+      "classical_n": 13223,
+      "classical_pct": 60.2,
+      "rapid_n": 3044,
+      "rapid_pct": 13.9,
+      "blitz_n": 5690,
+      "blitz_pct": 25.9
+    },
+    "dev_test": {
+      "n": 18445,
+      "n_games": 3078,
+      "classical_n": 15235,
+      "classical_pct": 82.6,
+      "rapid_n": 2106,
+      "rapid_pct": 11.4,
+      "blitz_n": 1104,
+      "blitz_pct": 6.0
+    },
+    "prospective_nov2026": {
+      "n": 2698,
+      "n_games": 450,
+      "classical_n": 1390,
+      "classical_pct": 51.5,
+      "rapid_n": 726,
+      "rapid_pct": 26.9,
+      "blitz_n": 582,
+      "blitz_pct": 21.6
+    }
+  },
+  "dsc_stacking_leakage_audit": [
+    {
+      "slice": "Train (2020-01..2026-06, All)",
+      "n": 100000,
+      "n_games": 62049,
+      "dsc_wdl_logloss": 0.7425,
+      "dsc_wdl_brier": 0.4378,
+      "dsc_top1_acc": 0.633,
+      "dsc_top3_acc": 0.8947,
+      "dsc_top5_acc": 0.9597,
+      "mean_p_when_in_top5": 0.5394
+    },
+    {
+      "slice": "Train \u2014 Classical OTB (overlaps TWIC)",
+      "n": 61733,
+      "n_games": 38300,
+      "dsc_wdl_logloss": 0.7013,
+      "dsc_wdl_brier": 0.4142,
+      "dsc_top1_acc": 0.63,
+      "dsc_top3_acc": 0.8907,
+      "dsc_top5_acc": 0.9576,
+      "mean_p_when_in_top5": 0.5351
+    },
+    {
+      "slice": "Train \u2014 Rapid + Blitz",
+      "n": 38267,
+      "n_games": 23749,
+      "dsc_wdl_logloss": 0.8089,
+      "dsc_wdl_brier": 0.476,
+      "dsc_top1_acc": 0.6379,
+      "dsc_top3_acc": 0.9012,
+      "dsc_top5_acc": 0.9632,
+      "mean_p_when_in_top5": 0.5462
+    },
+    {
+      "slice": "Val (2026-07..2026-08, All)",
+      "n": 21957,
+      "n_games": 3663,
+      "dsc_wdl_logloss": 0.7434,
+      "dsc_wdl_brier": 0.4388,
+      "dsc_top1_acc": 0.6364,
+      "dsc_top3_acc": 0.8925,
+      "dsc_top5_acc": 0.9571,
+      "mean_p_when_in_top5": 0.5415
+    },
+    {
+      "slice": "Val \u2014 Classical OTB",
+      "n": 13223,
+      "n_games": 2206,
+      "dsc_wdl_logloss": 0.702,
+      "dsc_wdl_brier": 0.4151,
+      "dsc_top1_acc": 0.6334,
+      "dsc_top3_acc": 0.8877,
+      "dsc_top5_acc": 0.9546,
+      "mean_p_when_in_top5": 0.5364
+    },
+    {
+      "slice": "Dev-Test (2026-09..2026-10, All)",
+      "n": 18445,
+      "n_games": 3078,
+      "dsc_wdl_logloss": 0.7148,
+      "dsc_wdl_brier": 0.4201,
+      "dsc_top1_acc": 0.6222,
+      "dsc_top3_acc": 0.8871,
+      "dsc_top5_acc": 0.9577,
+      "mean_p_when_in_top5": 0.5307
+    },
+    {
+      "slice": "Dev-Test \u2014 Classical OTB",
+      "n": 15235,
+      "n_games": 2543,
+      "dsc_wdl_logloss": 0.6903,
+      "dsc_wdl_brier": 0.4054,
+      "dsc_top1_acc": 0.6209,
+      "dsc_top3_acc": 0.8858,
+      "dsc_top5_acc": 0.9571,
+      "mean_p_when_in_top5": 0.5285
+    },
+    {
+      "slice": "Dev-Test \u2014 Rapid + Blitz",
+      "n": 3210,
+      "n_games": 535,
+      "dsc_wdl_logloss": 0.8312,
+      "dsc_wdl_brier": 0.4902,
+      "dsc_top1_acc": 0.6283,
+      "dsc_top3_acc": 0.8935,
+      "dsc_top5_acc": 0.9604,
+      "mean_p_when_in_top5": 0.5411
+    },
+    {
+      "slice": "Prospective Nov 2026 (All)",
+      "n": 2698,
+      "n_games": 450,
+      "dsc_wdl_logloss": 0.7299,
+      "dsc_wdl_brier": 0.4303,
+      "dsc_top1_acc": 0.6245,
+      "dsc_top3_acc": 0.8962,
+      "dsc_top5_acc": 0.9592,
+      "mean_p_when_in_top5": 0.531
+    },
+    {
+      "slice": "Prospective Nov 2026 \u2014 Classical OTB",
+      "n": 1390,
+      "n_games": 232,
+      "dsc_wdl_logloss": 0.676,
+      "dsc_wdl_brier": 0.3977,
+      "dsc_top1_acc": 0.6295,
+      "dsc_top3_acc": 0.8957,
+      "dsc_top5_acc": 0.9597,
+      "mean_p_when_in_top5": 0.5229
+    }
+  ],
+  "stacking_mitigation_test": {
+    "optimal_nodsc_weight_on_val": 0.2866,
+    "dev_test_nodsc_ll": 0.6476,
+    "dev_test_frozen_full_ll": 0.6413,
+    "dev_test_reblended_ll": 0.6415,
+    "nov2026_nodsc_ll": 0.6678,
+    "nov2026_frozen_full_ll": 0.6615,
+    "nov2026_reblended_ll": 0.6614
+  },
+  "move_arrow_validation": {
+    "dev_test": {
+      "split": "Dev-Test (2026-09/10)",
+      "n_positions": 18445,
+      "n_arrow_pairs": 72998,
+      "top1_move_acc": 0.6222,
+      "top3_move_acc": 0.8871,
+      "arrow_prob_ece": 0.00501,
+      "arrow_bins": [
+        {
+          "bin": "[0%, 5%)",
+          "n": 21785,
+          "pred_prob": 0.0154,
+          "actual_play_rate": 0.0168,
+          "bias": -0.0014
+        },
+        {
+          "bin": "[5%, 15%)",
+          "n": 18066,
+          "pred_prob": 0.095,
+          "actual_play_rate": 0.1014,
+          "bias": -0.0064
+        },
+        {
+          "bin": "[15%, 25%)",
+          "n": 9661,
+          "pred_prob": 0.1956,
+          "actual_play_rate": 0.1963,
+          "bias": -0.0006
+        },
+        {
+          "bin": "[25%, 35%)",
+          "n": 5751,
+          "pred_prob": 0.2964,
+          "actual_play_rate": 0.2892,
+          "bias": 0.0073
+        },
+        {
+          "bin": "[35%, 45%)",
+          "n": 4039,
+          "pred_prob": 0.3973,
+          "actual_play_rate": 0.3949,
+          "bias": 0.0024
+        },
+        {
+          "bin": "[45%, 55%)",
+          "n": 2982,
+          "pred_prob": 0.4971,
+          "actual_play_rate": 0.4839,
+          "bias": 0.0131
+        },
+        {
+          "bin": "[55%, 65%)",
+          "n": 2459,
+          "pred_prob": 0.5973,
+          "actual_play_rate": 0.5893,
+          "bias": 0.008
+        },
+        {
+          "bin": "[65%, 75%)",
+          "n": 2080,
+          "pred_prob": 0.6987,
+          "actual_play_rate": 0.6851,
+          "bias": 0.0136
+        },
+        {
+          "bin": "[75%, 85%)",
+          "n": 1792,
+          "pred_prob": 0.7989,
+          "actual_play_rate": 0.7723,
+          "bias": 0.0266
+        },
+        {
+          "bin": "[85%, 100%)",
+          "n": 4383,
+          "pred_prob": 0.95,
+          "actual_play_rate": 0.9439,
+          "bias": 0.0062
+        }
+      ],
+      "sf_best_pred_mean": 0.4416,
+      "sf_best_actual_mean": 0.5562,
+      "trap_check": {
+        "n_trap_positions": 3186,
+        "pred_p_finds_sf_best": 0.2686,
+        "actual_finds_sf_best": 0.5188,
+        "pred_p_misses_sf_best": 0.7314,
+        "actual_misses_sf_best": 0.4812
+      },
+      "only_move_check": {
+        "n_only_move_total": 3433,
+        "obvious_only_n": 1972,
+        "obvious_only_pred_find": 0.9409,
+        "obvious_only_actual_find": 0.9772,
+        "hidden_only_n": 714,
+        "hidden_only_pred_find": 0.1352,
+        "hidden_only_actual_find": 0.4552
+      }
+    },
+    "prospective_nov2026": {
+      "split": "Prospective Nov 2026",
+      "n_positions": 2698,
+      "n_arrow_pairs": 10679,
+      "top1_move_acc": 0.6245,
+      "top3_move_acc": 0.8962,
+      "arrow_prob_ece": 0.01161,
+      "arrow_bins": [
+        {
+          "bin": "[0%, 5%)",
+          "n": 3288,
+          "pred_prob": 0.0156,
+          "actual_play_rate": 0.021,
+          "bias": -0.0054
+        },
+        {
+          "bin": "[5%, 15%)",
+          "n": 2602,
+          "pred_prob": 0.096,
+          "actual_play_rate": 0.1076,
+          "bias": -0.0116
+        },
+        {
+          "bin": "[15%, 25%)",
+          "n": 1338,
+          "pred_prob": 0.1955,
+          "actual_play_rate": 0.1876,
+          "bias": 0.0079
+        },
+        {
+          "bin": "[25%, 35%)",
+          "n": 806,
+          "pred_prob": 0.2962,
+          "actual_play_rate": 0.3127,
+          "bias": -0.0164
+        },
+        {
+          "bin": "[35%, 45%)",
+          "n": 594,
+          "pred_prob": 0.3962,
+          "actual_play_rate": 0.3721,
+          "bias": 0.0242
+        },
+        {
+          "bin": "[45%, 55%)",
+          "n": 459,
+          "pred_prob": 0.4959,
+          "actual_play_rate": 0.4967,
+          "bias": -0.0009
+        },
+        {
+          "bin": "[55%, 65%)",
+          "n": 347,
+          "pred_prob": 0.5993,
+          "actual_play_rate": 0.562,
+          "bias": 0.0373
+        },
+        {
+          "bin": "[65%, 75%)",
+          "n": 294,
+          "pred_prob": 0.6983,
+          "actual_play_rate": 0.6735,
+          "bias": 0.0249
+        },
+        {
+          "bin": "[75%, 85%)",
+          "n": 313,
+          "pred_prob": 0.797,
+          "actual_play_rate": 0.7827,
+          "bias": 0.0142
+        },
+        {
+          "bin": "[85%, 100%)",
+          "n": 638,
+          "pred_prob": 0.9464,
+          "actual_play_rate": 0.9263,
+          "bias": 0.02
+        }
+      ],
+      "sf_best_pred_mean": 0.4514,
+      "sf_best_actual_mean": 0.556,
+      "trap_check": {
+        "n_trap_positions": 468,
+        "pred_p_finds_sf_best": 0.278,
+        "actual_finds_sf_best": 0.5385,
+        "pred_p_misses_sf_best": 0.722,
+        "actual_misses_sf_best": 0.4615
+      },
+      "only_move_check": {
+        "n_only_move_total": 513,
+        "obvious_only_n": 277,
+        "obvious_only_pred_find": 0.9301,
+        "obvious_only_actual_find": 0.9711,
+        "hidden_only_n": 114,
+        "hidden_only_pred_find": 0.1333,
+        "hidden_only_actual_find": 0.4737
+      }
+    }
+  }
+}

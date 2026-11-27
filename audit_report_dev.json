@@ -1,0 +1,1585 @@
+{
+  "dataset_summary": {
+    "n_train": 509599,
+    "n_val": 21957,
+    "n_dev_test": 18445,
+    "n_dev_test_games": 3078,
+    "n_dev_test_events": 91,
+    "n_dev_test_players": 943,
+    "sampling_scheme": "6 positions per game drawn uniformly (1 per equal-length temporal bucket) across plies [12, total_plies - 1]; games < 16 plies or < 60% clock coverage excluded."
+  },
+  "ablations": [
+    {
+      "key": "floor_elo_move_tc",
+      "label": "LGBM: Elo + Move + TC (No Board/Engine)",
+      "n_features": 13,
+      "n": 18445,
+      "logloss": 0.944493371222225,
+      "brier": 0.566263986524961,
+      "score_mae": 0.25822576522637186,
+      "acc3": 0.5500677690431011,
+      "dec_pick": 0.691568370467453,
+      "draw_bias": 0.02118848444080701,
+      "ece": 0.013961683208214738,
+      "norm_logloss": 0.9213995949254101,
+      "macro_class_ece": 0.01879
+    },
+    {
+      "key": "lgbm_sf19_base_elo_board",
+      "label": "LGBM: SF19 Base + Elo + Board + TC (Same-Learner Baseline)",
+      "n_features": 41,
+      "n": 18445,
+      "logloss": 0.6687681724808896,
+      "brier": 0.38834702043519526,
+      "score_mae": 0.18163858316330386,
+      "acc3": 0.7162374627270263,
+      "dec_pick": 0.8371559633027523,
+      "draw_bias": 0.01926389666559114,
+      "ece": 0.007299629506567669,
+      "norm_logloss": 0.652416143932804,
+      "macro_class_ece": 0.01541
+    },
+    {
+      "key": "cum_1_sf19_sharpness",
+      "label": "LGBM: + SF19 Multi-Depth (d6/d12) & MultiPV=5",
+      "n_features": 68,
+      "n": 18445,
+      "logloss": 0.6649418989593103,
+      "brier": 0.386233193967774,
+      "score_mae": 0.1813071201519855,
+      "acc3": 0.716400108430469,
+      "dec_pick": 0.8394495412844036,
+      "draw_bias": 0.019276437979679595,
+      "ece": 0.006670453219544363,
+      "norm_logloss": 0.6486834264990176,
+      "macro_class_ece": 0.01524
+    },
+    {
+      "key": "cum_2_clocks",
+      "label": "LGBM: + Strictly Causal OTB Clocks (SF19 + Clocks, Zero DSC)",
+      "n_features": 99,
+      "n": 18445,
+      "logloss": 0.6578166661896903,
+      "brier": 0.3825701787016564,
+      "score_mae": 0.17935804053589208,
+      "acc3": 0.7196530224993223,
+      "dec_pick": 0.8419615552643076,
+      "draw_bias": 0.018422983001438076,
+      "ece": 0.00697805441404652,
+      "norm_logloss": 0.6417324125610568,
+      "macro_class_ece": 0.01489
+    },
+    {
+      "key": "cum_3_dsc150m",
+      "label": "LGBM: + DSC-150M GM Prior (No Regret)",
+      "n_features": 114,
+      "n": 18445,
+      "logloss": 0.6477003893279459,
+      "brier": 0.37792501170770065,
+      "score_mae": 0.17943232364535688,
+      "acc3": 0.7216047709406344,
+      "dec_pick": 0.8434906072520751,
+      "draw_bias": 0.018211490715669965,
+      "ece": 0.0062656140348621905,
+      "norm_logloss": 0.6318634884515075,
+      "macro_class_ece": 0.01406
+    },
+    {
+      "key": "cum_4_human_regret_2ply",
+      "label": "LGBM: + Human Regret & 2-Ply Refutation (No Lc0)",
+      "n_features": 143,
+      "n": 18445,
+      "logloss": 0.6468491419646556,
+      "brier": 0.37737608022667163,
+      "score_mae": 0.17918106510031778,
+      "acc3": 0.7216047709406344,
+      "dec_pick": 0.8453473132372215,
+      "draw_bias": 0.018264858617201063,
+      "ece": 0.006882405884134086,
+      "norm_logloss": 0.6310330549094467,
+      "macro_class_ece": 0.01395
+    },
+    {
+      "key": "cum_5_full_lgbm",
+      "label": "LGBM: + Leela Chess Zero (Full 162-Feat LGBM)",
+      "n_features": 162,
+      "n": 18445,
+      "logloss": 0.6424765712116709,
+      "brier": 0.37519420049176855,
+      "score_mae": 0.17831582053937078,
+      "acc3": 0.7233938736785036,
+      "dec_pick": 0.8462210572302316,
+      "draw_bias": 0.018011834549463757,
+      "ece": 0.007325778034031182,
+      "norm_logloss": 0.6267673977398583,
+      "macro_class_ece": 0.01431
+    },
+    {
+      "key": "logo_minus_dsc150m",
+      "label": "Full LGBM minus ALL DSC-150M & Regret (SF19 + Lc0 + Clocks)",
+      "n_features": 112,
+      "n": 18445,
+      "logloss": 0.6476447001159431,
+      "brier": 0.37770054081543997,
+      "score_mae": 0.1783399680716599,
+      "acc3": 0.7210626185958254,
+      "dec_pick": 0.8446920052424639,
+      "draw_bias": 0.01825799160243391,
+      "ece": 0.006998372740847906,
+      "norm_logloss": 0.6318091608945923,
+      "macro_class_ece": 0.01426
+    },
+    {
+      "key": "logo_minus_regret_2ply",
+      "label": "Full LGBM minus Human Regret & 2-Ply (Keeps DSC WDL Prior)",
+      "n_features": 133,
+      "n": 18445,
+      "logloss": 0.643156293040825,
+      "brier": 0.37554371362352157,
+      "score_mae": 0.17845429405313148,
+      "acc3": 0.7235565193819463,
+      "dec_pick": 0.8445827872433377,
+      "draw_bias": 0.017892854123663038,
+      "ece": 0.006695880199636553,
+      "norm_logloss": 0.6274304997129659,
+      "macro_class_ece": 0.01443
+    },
+    {
+      "key": "logo_minus_lc0",
+      "label": "Full LGBM minus Leela (Lc0)",
+      "n_features": 143,
+      "n": 18445,
+      "logloss": 0.6468491419646556,
+      "brier": 0.37737608022667163,
+      "score_mae": 0.17918106510031778,
+      "acc3": 0.7216047709406344,
+      "dec_pick": 0.8453473132372215,
+      "draw_bias": 0.018264858617201063,
+      "ece": 0.006882405884134086,
+      "norm_logloss": 0.6310330549094467,
+      "macro_class_ece": 0.01395
+    },
+    {
+      "key": "logo_minus_clocks",
+      "label": "Full LGBM minus Clocks (Board Only)",
+      "n_features": 127,
+      "n": 18445,
+      "logloss": 0.6490070627957907,
+      "brier": 0.37855883352254693,
+      "score_mae": 0.18024920090105323,
+      "acc3": 0.7226348603957712,
+      "dec_pick": 0.8403232852774137,
+      "draw_bias": 0.01827147969035192,
+      "ece": 0.008237333598591995,
+      "norm_logloss": 0.6331382124894475,
+      "macro_class_ece": 0.01309
+    },
+    {
+      "key": "logo_minus_all_sf_regret",
+      "label": "Full LGBM minus ALL Stockfish & Regret (DSC + Lc0 + Clocks)",
+      "n_features": 87,
+      "n": 18445,
+      "logloss": 0.6457750976805461,
+      "brier": 0.3771909334727447,
+      "score_mae": 0.17915056968878793,
+      "acc3": 0.7223095689888859,
+      "dec_pick": 0.8434906072520751,
+      "draw_bias": 0.017654087309659006,
+      "ece": 0.005972162129016551,
+      "norm_logloss": 0.629985272046736,
+      "macro_class_ece": 0.01403
+    },
+    {
+      "key": "logo_minus_sf_sharpness",
+      "label": "Full LGBM minus SF Multi-Depth & MultiPV",
+      "n_features": 132,
+      "n": 18445,
+      "logloss": 0.6426703920453524,
+      "brier": 0.3753585160438506,
+      "score_mae": 0.1783575301509602,
+      "acc3": 0.7232854432095419,
+      "dec_pick": 0.8454565312363478,
+      "draw_bias": 0.017864783936390016,
+      "ece": 0.007111142693130779,
+      "norm_logloss": 0.6269564794667223,
+      "macro_class_ece": 0.01375
+    },
+    {
+      "key": "floor_class_prior",
+      "label": "Class Prior (Empirical Train W/D/L Frequencies)",
+      "n_features": 0,
+      "n": 18445,
+      "logloss": 1.0320901734184058,
+      "brier": 0.6221161863093424,
+      "score_mae": 0.2671126841619448,
+      "acc3": 0.5036053130929792,
+      "dec_pick": 0.6100917431192661,
+      "draw_bias": -0.05669902010574812,
+      "ece": 0.00667790460820461,
+      "norm_logloss": 1.0068545705975813,
+      "macro_class_ece": 0.0378
+    },
+    {
+      "key": "raw_sf19",
+      "label": "Raw Stockfish 19 WDL (250k nodes)",
+      "n_features": 3,
+      "n": 18445,
+      "logloss": 1.405226350558112,
+      "brier": 0.5438054339629808,
+      "score_mae": 0.16761820190336993,
+      "acc3": 0.6877744646245595,
+      "dec_pick": 0.8141109654871123,
+      "draw_bias": 0.1879563022396341,
+      "ece": 0.05381828737120594,
+      "norm_logloss": 1.3708672073656256,
+      "macro_class_ece": 0.16685
+    },
+    {
+      "key": "logistic_sf19_elo_tc",
+      "label": "Multinomial Logistic: SF19 WDL + Elo + Phase + TC",
+      "n_features": 10,
+      "n": 18445,
+      "logloss": 0.7171378495269262,
+      "brier": 0.41160881042854863,
+      "score_mae": 0.19220563853859482,
+      "acc3": 0.7066413662239089,
+      "dec_pick": 0.8367190913062472,
+      "draw_bias": -0.006057174356263517,
+      "ece": 0.011565468712939465,
+      "norm_logloss": 0.6996031355992652,
+      "macro_class_ece": 0.02829
+    },
+    {
+      "key": "raw_dsc150m",
+      "label": "Raw DSC-150M Auxiliary WDL",
+      "n_features": 3,
+      "n": 18445,
+      "logloss": 0.7148023291391957,
+      "brier": 0.42013474448179416,
+      "score_mae": 0.202023411432436,
+      "acc3": 0.6908105177554893,
+      "dec_pick": 0.8235037134119703,
+      "draw_bias": -0.059780470138364794,
+      "ece": 0.015858399600947808,
+      "norm_logloss": 0.6973247209435751,
+      "macro_class_ece": 0.04585
+    },
+    {
+      "key": "raw_lc0",
+      "label": "Raw Leela Chess Zero WDL (200 nodes)",
+      "n_features": 3,
+      "n": 18445,
+      "logloss": 0.735802024470515,
+      "brier": 0.42441519793097404,
+      "score_mae": 0.1862751162919382,
+      "acc3": 0.6882624017348875,
+      "dec_pick": 0.8164045434687637,
+      "draw_bias": 0.05879566580316842,
+      "ece": 0.011116856712701512,
+      "norm_logloss": 0.7178109534163302,
+      "macro_class_ece": 0.04213
+    },
+    {
+      "key": "frozen_supergm_board_only",
+      "label": "HumanFish Ensemble \u2014 Board Only (Frozen)",
+      "n_features": 127,
+      "n": 18445,
+      "logloss": 0.6474088522556091,
+      "brier": 0.3774682912528524,
+      "score_mae": 0.1804809042020326,
+      "acc3": 0.7233396584440228,
+      "dec_pick": 0.8415246832678025,
+      "draw_bias": 0.00020622125999414376,
+      "ece": 0.006155094508828247,
+      "norm_logloss": 0.6315790797425197,
+      "macro_class_ece": 0.00819
+    },
+    {
+      "key": "frozen_supergm_full",
+      "label": "HumanFish Full Ensemble \u2014 With Time (Frozen)",
+      "n_features": 162,
+      "n": 18445,
+      "logloss": 0.6413212372543884,
+      "brier": 0.37425258762964875,
+      "score_mae": 0.17864126383903278,
+      "acc3": 0.7245866088370833,
+      "dec_pick": 0.845128877238969,
+      "draw_bias": -0.0005509735847595287,
+      "ece": 0.004667466602066576,
+      "norm_logloss": 0.6256403128150948,
+      "macro_class_ece": 0.0088
+    }
+  ],
+  "clustered_cis": {
+    "supergm_vs_elo_floor": {
+      "label": "HumanFish vs Elo+Move+TC Floor",
+      "game_ci": {
+        "delta": -0.3031721339678365,
+        "ci_lo": -0.3172214836968359,
+        "ci_hi": -0.2894927228711344,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.3031721339678365,
+        "ci_lo": -0.3153540857638446,
+        "ci_hi": -0.2750209713843421,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.3031721339678365,
+        "ci_lo": -0.31345991282983676,
+        "ci_hi": -0.29256498189944696,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "supergm_vs_logistic_sf": {
+      "label": "HumanFish vs Logistic SF19+Elo+TC",
+      "game_ci": {
+        "delta": -0.07581661227253782,
+        "ci_lo": -0.08273987102117718,
+        "ci_hi": -0.06830088110979916,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.07581661227253782,
+        "ci_lo": -0.08498441518352996,
+        "ci_hi": -0.06788741401962907,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.07581661227253782,
+        "ci_lo": -0.0809058183815165,
+        "ci_hi": -0.07087722016521882,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "supergm_vs_lgbm_sf_base": {
+      "label": "HumanFish vs Same-Learner LGBM SF19+Elo+Board",
+      "game_ci": {
+        "delta": -0.027446935226501334,
+        "ci_lo": -0.0326669272465299,
+        "ci_hi": -0.0226346506112447,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.027446935226501334,
+        "ci_lo": -0.030823240234780884,
+        "ci_hi": -0.022130342837032562,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.027446935226501334,
+        "ci_lo": -0.031193226236893575,
+        "ci_hi": -0.02395264542247669,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "supergm_vs_lgbm_sf_clocks": {
+      "label": "HumanFish vs Same-Learner LGBM SF19+Clocks (Clean)",
+      "game_ci": {
+        "delta": -0.016495428935301842,
+        "ci_lo": -0.020092075078361336,
+        "ci_hi": -0.012801115415072483,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.016495428935301842,
+        "ci_lo": -0.019556633466450205,
+        "ci_hi": -0.012442879239205642,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.016495428935301842,
+        "ci_lo": -0.01919571963405966,
+        "ci_hi": -0.013826723108607693,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "supergm_vs_raw_dsc150m": {
+      "label": "HumanFish vs Raw DSC-150M",
+      "game_ci": {
+        "delta": -0.07348109188480734,
+        "ci_lo": -0.08011581579377741,
+        "ci_hi": -0.06663256851669132,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.07348109188480734,
+        "ci_lo": -0.08142869210416974,
+        "ci_hi": -0.06387789351171029,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.07348109188480734,
+        "ci_lo": -0.07864887610007136,
+        "ci_hi": -0.06872906701014926,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "supergm_vs_board_only": {
+      "label": "HumanFish With Time vs Board Only",
+      "game_ci": {
+        "delta": -0.006087615001220611,
+        "ci_lo": -0.008853071756432134,
+        "ci_hi": -0.003213893701492038,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.006087615001220611,
+        "ci_lo": -0.009155383296468363,
+        "ci_hi": -0.0030745770004766853,
+        "p_a_better": 0.9995,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.006087615001220611,
+        "ci_lo": -0.008171607616685478,
+        "ci_hi": -0.004110307453767592,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "logo_effect_dsc150m": {
+      "label": "Marginal effect of ALL DSC-150M + Regret (Clean LOGO)",
+      "game_ci": {
+        "delta": -0.005168128904272266,
+        "ci_lo": -0.0070014692471791875,
+        "ci_hi": -0.003309392206166771,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.005168128904272266,
+        "ci_lo": -0.007665499438309615,
+        "ci_hi": -0.003634933650246404,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.005168128904272266,
+        "ci_lo": -0.006591038633805256,
+        "ci_hi": -0.0037853979340064263,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "logo_effect_regret_2ply": {
+      "label": "Marginal effect of Human Regret & 2-Ply (LOGO)",
+      "game_ci": {
+        "delta": -0.000679721829154132,
+        "ci_lo": -0.0011766018315361232,
+        "ci_hi": -0.0001904690420587316,
+        "p_a_better": 0.997,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.000679721829154132,
+        "ci_lo": -0.0011034813662419948,
+        "ci_hi": -0.0002640255099966971,
+        "p_a_better": 0.998,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.000679721829154132,
+        "ci_lo": -0.001018309346639848,
+        "ci_hi": -0.00034394586422254825,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "logo_effect_lc0": {
+      "label": "Marginal effect of Leela Lc0 (Clean LOGO)",
+      "game_ci": {
+        "delta": -0.004372570752984762,
+        "ci_lo": -0.0056583944839328154,
+        "ci_hi": -0.003025738647114274,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.004372570752984762,
+        "ci_lo": -0.006050714817997615,
+        "ci_hi": -0.0027744766811455893,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.004372570752984762,
+        "ci_lo": -0.005356108564710398,
+        "ci_hi": -0.0033979111506432444,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "logo_effect_clocks": {
+      "label": "Marginal effect of Strictly Causal Clocks (Clean LOGO)",
+      "game_ci": {
+        "delta": -0.006530491584119782,
+        "ci_lo": -0.00931986054636237,
+        "ci_hi": -0.003558855201169535,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.006530491584119782,
+        "ci_lo": -0.009621528360674843,
+        "ci_hi": -0.0034517169936019824,
+        "p_a_better": 0.9995,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.006530491584119782,
+        "ci_lo": -0.008667841150762362,
+        "ci_hi": -0.0044660058238381855,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "logo_effect_all_sf_regret": {
+      "label": "Marginal effect of All Stockfish & Regret (Clean LOGO)",
+      "game_ci": {
+        "delta": -0.0032985264688752984,
+        "ci_lo": -0.004481201236980682,
+        "ci_hi": -0.0021413966773140614,
+        "p_a_better": 1.0,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.0032985264688752984,
+        "ci_lo": -0.004331377874193932,
+        "ci_hi": -0.002324348115475013,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.0032985264688752984,
+        "ci_lo": -0.00407376872145113,
+        "ci_hi": -0.002546982885513177,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "logo_effect_sf_sharpness": {
+      "label": "Marginal effect of SF Multi-Depth & MultiPV (Clean LOGO)",
+      "game_ci": {
+        "delta": -0.00019382083368151974,
+        "ci_lo": -0.0006772281648268168,
+        "ci_hi": 0.00033367233450529133,
+        "p_a_better": 0.775,
+        "n_clusters": 3078
+      },
+      "event_ci": {
+        "delta": -0.00019382083368151974,
+        "ci_lo": -0.0012800303784118868,
+        "ci_hi": 0.00016503364492643238,
+        "p_a_better": 0.802,
+        "n_clusters": 91
+      },
+      "player_ci": {
+        "delta": -0.00019382083368151974,
+        "ci_lo": -0.0005335175804639293,
+        "ci_hi": 0.00016236167232658928,
+        "p_a_better": 0.844,
+        "n_players": 943
+      }
+    }
+  },
+  "slices": {
+    "All Positions": {
+      "n_pos": 18445,
+      "n_games": 3078,
+      "n_events": 91,
+      "elo_floor": 0.9445,
+      "lgbm_sf_base": 0.6688,
+      "lgbm_sf_clocks": 0.6578,
+      "raw_dsc150m": 0.7148,
+      "supergm_board_only": 0.6474,
+      "supergm_full": 0.6413,
+      "delta_vs_lgbm_sf": -0.0274,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.027446935226501334,
+        "ci_lo": -0.030823240234780884,
+        "ci_hi": -0.022130342837032562,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.027446935226501334,
+        "ci_lo": -0.031193226236893575,
+        "ci_hi": -0.02395264542247669,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "Classical OTB": {
+      "n_pos": 15235,
+      "n_games": 2543,
+      "n_events": 46,
+      "elo_floor": 0.9206,
+      "lgbm_sf_base": 0.6379,
+      "lgbm_sf_clocks": 0.6271,
+      "raw_dsc150m": 0.6903,
+      "supergm_board_only": 0.617,
+      "supergm_full": 0.6113,
+      "delta_vs_lgbm_sf": -0.0265,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.02652727213837552,
+        "ci_lo": -0.03004557151276285,
+        "ci_hi": -0.018549483522291133,
+        "p_a_better": 1.0,
+        "n_clusters": 46
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.02652727213837552,
+        "ci_lo": -0.030580954283094663,
+        "ci_hi": -0.022686997413902024,
+        "p_a_better": 1.0,
+        "n_players": 881
+      }
+    },
+    "Rapid + Blitz": {
+      "n_pos": 3210,
+      "n_games": 535,
+      "n_events": 48,
+      "elo_floor": 1.0577,
+      "lgbm_sf_base": 0.8155,
+      "lgbm_sf_clocks": 0.8037,
+      "raw_dsc150m": 0.8312,
+      "supergm_board_only": 0.7918,
+      "supergm_full": 0.7837,
+      "delta_vs_lgbm_sf": -0.0318,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.03181175365254394,
+        "ci_lo": -0.04318155401973537,
+        "ci_hi": -0.022242104614745472,
+        "p_a_better": 1.0,
+        "n_clusters": 48
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.03181175365254394,
+        "ci_lo": -0.04193254594430819,
+        "ci_hi": -0.022289694486316382,
+        "p_a_better": 1.0,
+        "n_players": 178
+      }
+    },
+    "Opening (Moves 7-15)": {
+      "n_pos": 5620,
+      "n_games": 3002,
+      "n_events": 91,
+      "elo_floor": 0.8689,
+      "lgbm_sf_base": 0.8231,
+      "lgbm_sf_clocks": 0.812,
+      "raw_dsc150m": 0.8504,
+      "supergm_board_only": 0.7996,
+      "supergm_full": 0.794,
+      "delta_vs_lgbm_sf": -0.0291,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.02909182399953184,
+        "ci_lo": -0.03443788958864308,
+        "ci_hi": -0.017997139112897628,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.02909182399953184,
+        "ci_lo": -0.03445012087137176,
+        "ci_hi": -0.023579985090088944,
+        "p_a_better": 1.0,
+        "n_players": 941
+      }
+    },
+    "Early Middlegame (16-25)": {
+      "n_pos": 4933,
+      "n_games": 2794,
+      "n_events": 87,
+      "elo_floor": 0.9494,
+      "lgbm_sf_base": 0.7534,
+      "lgbm_sf_clocks": 0.7411,
+      "raw_dsc150m": 0.7959,
+      "supergm_board_only": 0.7351,
+      "supergm_full": 0.7257,
+      "delta_vs_lgbm_sf": -0.0276,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.027623074462162354,
+        "ci_lo": -0.03323411954354631,
+        "ci_hi": -0.019467267430089887,
+        "p_a_better": 1.0,
+        "n_clusters": 87
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.027623074462162354,
+        "ci_lo": -0.03385345791035399,
+        "ci_hi": -0.021640148376680993,
+        "p_a_better": 1.0,
+        "n_players": 928
+      }
+    },
+    "Late Middlegame (26-40)": {
+      "n_pos": 5023,
+      "n_games": 2653,
+      "n_events": 85,
+      "elo_floor": 0.9866,
+      "lgbm_sf_base": 0.5616,
+      "lgbm_sf_clocks": 0.549,
+      "raw_dsc150m": 0.6241,
+      "supergm_board_only": 0.5384,
+      "supergm_full": 0.5325,
+      "delta_vs_lgbm_sf": -0.0291,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.029130350938015463,
+        "ci_lo": -0.03973970551941472,
+        "ci_hi": -0.022769092797288407,
+        "p_a_better": 1.0,
+        "n_clusters": 85
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.029130350938015463,
+        "ci_lo": -0.03439230283622031,
+        "ci_hi": -0.023938886597621105,
+        "p_a_better": 1.0,
+        "n_players": 908
+      }
+    },
+    "Endgame (Moves 41+)": {
+      "n_pos": 2869,
+      "n_games": 1432,
+      "n_events": 78,
+      "elo_floor": 1.0103,
+      "lgbm_sf_base": 0.4085,
+      "lgbm_sf_clocks": 0.4031,
+      "raw_dsc150m": 0.4686,
+      "supergm_board_only": 0.3894,
+      "supergm_full": 0.3875,
+      "delta_vs_lgbm_sf": -0.021,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.02097465677655963,
+        "ci_lo": -0.029135470817160718,
+        "ci_hi": -0.007215605169145673,
+        "p_a_better": 0.996,
+        "n_clusters": 78
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.02097465677655963,
+        "ci_lo": -0.028300140837356144,
+        "ci_hi": -0.013357861599672116,
+        "p_a_better": 1.0,
+        "n_players": 757
+      }
+    },
+    "Full Board (phase >= 18)": {
+      "n_pos": 10165,
+      "n_games": 3006,
+      "n_events": 90,
+      "elo_floor": 0.933,
+      "lgbm_sf_base": 0.8128,
+      "lgbm_sf_clocks": 0.8009,
+      "raw_dsc150m": 0.8418,
+      "supergm_board_only": 0.7893,
+      "supergm_full": 0.7822,
+      "delta_vs_lgbm_sf": -0.0306,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.030630682100233713,
+        "ci_lo": -0.03583944502182743,
+        "ci_hi": -0.023304505875785215,
+        "p_a_better": 1.0,
+        "n_clusters": 90
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.030630682100233713,
+        "ci_lo": -0.035268710159943234,
+        "ci_hi": -0.02621937745162435,
+        "p_a_better": 1.0,
+        "n_players": 939
+      }
+    },
+    "Reduced Middlegame (8-17)": {
+      "n_pos": 5140,
+      "n_games": 2358,
+      "n_events": 83,
+      "elo_floor": 0.9525,
+      "lgbm_sf_base": 0.5574,
+      "lgbm_sf_clocks": 0.5471,
+      "raw_dsc150m": 0.6297,
+      "supergm_board_only": 0.5399,
+      "supergm_full": 0.5348,
+      "delta_vs_lgbm_sf": -0.0226,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.022560037039622158,
+        "ci_lo": -0.03232204042974823,
+        "ci_hi": -0.013904640436533,
+        "p_a_better": 1.0,
+        "n_clusters": 83
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.022560037039622158,
+        "ci_lo": -0.028618400096734557,
+        "ci_hi": -0.016428475484441946,
+        "p_a_better": 1.0,
+        "n_players": 889
+      }
+    },
+    "Endgame Material (phase <= 7)": {
+      "n_pos": 3140,
+      "n_games": 1335,
+      "n_events": 76,
+      "elo_floor": 0.9686,
+      "lgbm_sf_base": 0.3848,
+      "lgbm_sf_clocks": 0.3758,
+      "raw_dsc150m": 0.4428,
+      "supergm_board_only": 0.364,
+      "supergm_full": 0.3596,
+      "delta_vs_lgbm_sf": -0.0251,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.025139887363147616,
+        "ci_lo": -0.033033183288765006,
+        "ci_hi": -0.016716685992693728,
+        "p_a_better": 0.9995,
+        "n_clusters": 76
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.025139887363147616,
+        "ci_lo": -0.031899543611384286,
+        "ci_hi": -0.018654872196177813,
+        "p_a_better": 1.0,
+        "n_players": 762
+      }
+    },
+    "Unclear / Equal (|cp| <= 80)": {
+      "n_pos": 12698,
+      "n_games": 3036,
+      "n_events": 91,
+      "elo_floor": 0.8581,
+      "lgbm_sf_base": 0.7322,
+      "lgbm_sf_clocks": 0.7215,
+      "raw_dsc150m": 0.7729,
+      "supergm_board_only": 0.707,
+      "supergm_full": 0.7023,
+      "delta_vs_lgbm_sf": -0.03,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.029952326966257225,
+        "ci_lo": -0.03426493105609241,
+        "ci_hi": -0.0229627262987175,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.029952326966257225,
+        "ci_lo": -0.03457646857275345,
+        "ci_hi": -0.02542691363826473,
+        "p_a_better": 1.0,
+        "n_players": 942
+      }
+    },
+    "Pressuring (80 < |cp| <= 200)": {
+      "n_pos": 2281,
+      "n_games": 1461,
+      "n_events": 82,
+      "elo_floor": 1.0855,
+      "lgbm_sf_base": 0.8408,
+      "lgbm_sf_clocks": 0.8266,
+      "raw_dsc150m": 0.8765,
+      "supergm_board_only": 0.8246,
+      "supergm_full": 0.8129,
+      "delta_vs_lgbm_sf": -0.0279,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.02787801716495484,
+        "ci_lo": -0.036514434785817396,
+        "ci_hi": -0.019329454664389453,
+        "p_a_better": 1.0,
+        "n_clusters": 82
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.02787801716495484,
+        "ci_lo": -0.035627518678215564,
+        "ci_hi": -0.020483845008815667,
+        "p_a_better": 1.0,
+        "n_players": 825
+      }
+    },
+    "Decided (|cp| > 200)": {
+      "n_pos": 3466,
+      "n_games": 1571,
+      "n_events": 82,
+      "elo_floor": 1.1681,
+      "lgbm_sf_base": 0.3231,
+      "lgbm_sf_clocks": 0.3135,
+      "raw_dsc150m": 0.3956,
+      "supergm_board_only": 0.3123,
+      "supergm_full": 0.3051,
+      "delta_vs_lgbm_sf": -0.018,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.01798451104501468,
+        "ci_lo": -0.025489438453407433,
+        "ci_hi": -0.012286069563318928,
+        "p_a_better": 0.9995,
+        "n_clusters": 82
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.01798451104501468,
+        "ci_lo": -0.022317147813655527,
+        "ci_hi": -0.013857040920404034,
+        "p_a_better": 1.0,
+        "n_players": 830
+      }
+    },
+    "2400-2599 (min Elo < 2600)": {
+      "n_pos": 15697,
+      "n_games": 2620,
+      "n_events": 86,
+      "elo_floor": 0.9413,
+      "lgbm_sf_base": 0.6698,
+      "lgbm_sf_clocks": 0.6584,
+      "raw_dsc150m": 0.7161,
+      "supergm_board_only": 0.6499,
+      "supergm_full": 0.6429,
+      "delta_vs_lgbm_sf": -0.0269,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.026887661449869798,
+        "ci_lo": -0.031780042001961994,
+        "ci_hi": -0.021954036135341533,
+        "p_a_better": 1.0,
+        "n_clusters": 86
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.026887661449869798,
+        "ci_lo": -0.031091949805420516,
+        "ci_hi": -0.02272323138786148,
+        "p_a_better": 1.0,
+        "n_players": 931
+      }
+    },
+    "2600+ GM": {
+      "n_pos": 2748,
+      "n_games": 458,
+      "n_events": 31,
+      "elo_floor": 0.9627,
+      "lgbm_sf_base": 0.6629,
+      "lgbm_sf_clocks": 0.6545,
+      "raw_dsc150m": 0.7075,
+      "supergm_board_only": 0.6331,
+      "supergm_full": 0.6323,
+      "delta_vs_lgbm_sf": -0.0306,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.030641593331226638,
+        "ci_lo": -0.04786491018286266,
+        "ci_hi": -0.01640071841742738,
+        "p_a_better": 0.9995,
+        "n_clusters": 31
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.030641593331226638,
+        "ci_lo": -0.0401063970420315,
+        "ci_hi": -0.021363682464098407,
+        "p_a_better": 1.0,
+        "n_players": 119
+      }
+    },
+    "2700+ Super-GM": {
+      "n_pos": 606,
+      "n_games": 101,
+      "n_events": 19,
+      "elo_floor": 0.9103,
+      "lgbm_sf_base": 0.6762,
+      "lgbm_sf_clocks": 0.6612,
+      "raw_dsc150m": 0.7241,
+      "supergm_board_only": 0.6517,
+      "supergm_full": 0.6501,
+      "delta_vs_lgbm_sf": -0.0261,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.026055020769856472,
+        "ci_lo": -0.06382138344637252,
+        "ci_hi": 0.010935657326698262,
+        "p_a_better": 0.9145,
+        "n_clusters": 19
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.026055020769856472,
+        "ci_lo": -0.04804479540665406,
+        "ci_hi": -0.0035129475465929577,
+        "p_a_better": 0.9885,
+        "n_players": 28
+      }
+    },
+    "Time Trouble (either)": {
+      "n_pos": 3565,
+      "n_games": 1699,
+      "n_events": 78,
+      "elo_floor": 1.0419,
+      "lgbm_sf_base": 0.5279,
+      "lgbm_sf_clocks": 0.5159,
+      "raw_dsc150m": 0.5905,
+      "supergm_board_only": 0.5052,
+      "supergm_full": 0.5004,
+      "delta_vs_lgbm_sf": -0.0275,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.02748975977864192,
+        "ci_lo": -0.039703241908125284,
+        "ci_hi": -0.01829196707331242,
+        "p_a_better": 1.0,
+        "n_clusters": 78
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.02748975977864192,
+        "ci_lo": -0.0356724529860644,
+        "ci_hi": -0.01897281496461433,
+        "p_a_better": 1.0,
+        "n_players": 828
+      }
+    },
+    "Normal Clocks": {
+      "n_pos": 14880,
+      "n_games": 3074,
+      "n_events": 91,
+      "elo_floor": 0.9212,
+      "lgbm_sf_base": 0.7025,
+      "lgbm_sf_clocks": 0.6918,
+      "raw_dsc150m": 0.7446,
+      "supergm_board_only": 0.6815,
+      "supergm_full": 0.6751,
+      "delta_vs_lgbm_sf": -0.0274,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.027436675177550985,
+        "ci_lo": -0.03068829114162248,
+        "ci_hi": -0.020779596240633594,
+        "p_a_better": 1.0,
+        "n_clusters": 91
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.027436675177550985,
+        "ci_lo": -0.0311858354379185,
+        "ci_hi": -0.023822826090234634,
+        "p_a_better": 1.0,
+        "n_players": 943
+      }
+    },
+    "Sharp / High Regret": {
+      "n_pos": 6958,
+      "n_games": 2803,
+      "n_events": 88,
+      "elo_floor": 0.9945,
+      "lgbm_sf_base": 0.7971,
+      "lgbm_sf_clocks": 0.7814,
+      "raw_dsc150m": 0.8538,
+      "supergm_board_only": 0.7694,
+      "supergm_full": 0.7619,
+      "delta_vs_lgbm_sf": -0.0352,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.03518062865685704,
+        "ci_lo": -0.042488366051396775,
+        "ci_hi": -0.02660772256394631,
+        "p_a_better": 1.0,
+        "n_clusters": 88
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.03518062865685704,
+        "ci_lo": -0.041341072348134014,
+        "ci_hi": -0.029443393386092993,
+        "p_a_better": 1.0,
+        "n_players": 927
+      }
+    },
+    "Lc0 vs SF Split (>= 8%)": {
+      "n_pos": 3696,
+      "n_games": 1988,
+      "n_events": 82,
+      "elo_floor": 1.0628,
+      "lgbm_sf_base": 0.7936,
+      "lgbm_sf_clocks": 0.7752,
+      "raw_dsc150m": 0.8368,
+      "supergm_board_only": 0.77,
+      "supergm_full": 0.7592,
+      "delta_vs_lgbm_sf": -0.0344,
+      "event_ci_vs_lgbm_sf": {
+        "delta": -0.03442731971266286,
+        "ci_lo": -0.04628523023961479,
+        "ci_hi": -0.022905132105508822,
+        "p_a_better": 1.0,
+        "n_clusters": 82
+      },
+      "player_ci_vs_lgbm_sf": {
+        "delta": -0.03442731971266286,
+        "ci_lo": -0.04175779366890795,
+        "ci_hi": -0.027041454911637442,
+        "p_a_better": 1.0,
+        "n_players": 877
+      }
+    }
+  },
+  "calibration_overall": {
+    "n": 18445,
+    "bin_edges": [
+      0.0,
+      0.05,
+      0.15,
+      0.25,
+      0.35,
+      0.45,
+      0.55,
+      0.65,
+      0.75,
+      0.85,
+      0.95,
+      1.0
+    ],
+    "classes": {
+      "white_win": {
+        "ece": 0.00576,
+        "tail_ece": 0.00142,
+        "max_bin_err_n25": 0.0342,
+        "mean_pred": 0.2993,
+        "mean_actual": 0.3028,
+        "bias": -0.0035,
+        "bins": [
+          {
+            "bin": "[0%, 5%)",
+            "lo": 0.0,
+            "hi": 0.05,
+            "n": 3875,
+            "pred": 0.0183,
+            "actual": 0.0181,
+            "bias": 0.0002
+          },
+          {
+            "bin": "[5%, 15%)",
+            "lo": 0.05,
+            "hi": 0.15,
+            "n": 3967,
+            "pred": 0.0966,
+            "actual": 0.0955,
+            "bias": 0.0011
+          },
+          {
+            "bin": "[15%, 25%)",
+            "lo": 0.15,
+            "hi": 0.25,
+            "n": 2619,
+            "pred": 0.1969,
+            "actual": 0.1947,
+            "bias": 0.0021
+          },
+          {
+            "bin": "[25%, 35%)",
+            "lo": 0.25,
+            "hi": 0.35,
+            "n": 1962,
+            "pred": 0.2976,
+            "actual": 0.2936,
+            "bias": 0.004
+          },
+          {
+            "bin": "[35%, 45%)",
+            "lo": 0.35,
+            "hi": 0.45,
+            "n": 1471,
+            "pred": 0.3978,
+            "actual": 0.3963,
+            "bias": 0.0015
+          },
+          {
+            "bin": "[45%, 55%)",
+            "lo": 0.45,
+            "hi": 0.55,
+            "n": 984,
+            "pred": 0.4976,
+            "actual": 0.5193,
+            "bias": -0.0217
+          },
+          {
+            "bin": "[55%, 65%)",
+            "lo": 0.55,
+            "hi": 0.65,
+            "n": 728,
+            "pred": 0.5963,
+            "actual": 0.6305,
+            "bias": -0.0342
+          },
+          {
+            "bin": "[65%, 75%)",
+            "lo": 0.65,
+            "hi": 0.75,
+            "n": 635,
+            "pred": 0.6996,
+            "actual": 0.7244,
+            "bias": -0.0248
+          },
+          {
+            "bin": "[75%, 85%)",
+            "lo": 0.75,
+            "hi": 0.85,
+            "n": 516,
+            "pred": 0.8002,
+            "actual": 0.8295,
+            "bias": -0.0292
+          },
+          {
+            "bin": "[85%, 95%)",
+            "lo": 0.85,
+            "hi": 0.95,
+            "n": 697,
+            "pred": 0.9031,
+            "actual": 0.9039,
+            "bias": -0.0008
+          },
+          {
+            "bin": "[95%, 100%)",
+            "lo": 0.95,
+            "hi": 1.0,
+            "n": 991,
+            "pred": 0.981,
+            "actual": 0.9889,
+            "bias": -0.0079
+          }
+        ]
+      },
+      "draw": {
+        "ece": 0.0151,
+        "tail_ece": 0.01277,
+        "max_bin_err_n25": 0.0307,
+        "mean_pred": 0.5031,
+        "mean_actual": 0.5036,
+        "bias": -0.0006,
+        "bins": [
+          {
+            "bin": "[0%, 5%)",
+            "lo": 0.0,
+            "hi": 0.05,
+            "n": 1775,
+            "pred": 0.0188,
+            "actual": 0.0124,
+            "bias": 0.0064
+          },
+          {
+            "bin": "[5%, 15%)",
+            "lo": 0.05,
+            "hi": 0.15,
+            "n": 1448,
+            "pred": 0.0997,
+            "actual": 0.107,
+            "bias": -0.0073
+          },
+          {
+            "bin": "[15%, 25%)",
+            "lo": 0.15,
+            "hi": 0.25,
+            "n": 1311,
+            "pred": 0.2009,
+            "actual": 0.1922,
+            "bias": 0.0086
+          },
+          {
+            "bin": "[25%, 35%)",
+            "lo": 0.25,
+            "hi": 0.35,
+            "n": 1403,
+            "pred": 0.3004,
+            "actual": 0.2894,
+            "bias": 0.011
+          },
+          {
+            "bin": "[35%, 45%)",
+            "lo": 0.35,
+            "hi": 0.45,
+            "n": 1711,
+            "pred": 0.4014,
+            "actual": 0.3963,
+            "bias": 0.0051
+          },
+          {
+            "bin": "[45%, 55%)",
+            "lo": 0.45,
+            "hi": 0.55,
+            "n": 1975,
+            "pred": 0.5015,
+            "actual": 0.4765,
+            "bias": 0.0251
+          },
+          {
+            "bin": "[55%, 65%)",
+            "lo": 0.55,
+            "hi": 0.65,
+            "n": 2230,
+            "pred": 0.6002,
+            "actual": 0.6309,
+            "bias": -0.0307
+          },
+          {
+            "bin": "[65%, 75%)",
+            "lo": 0.65,
+            "hi": 0.75,
+            "n": 2135,
+            "pred": 0.6978,
+            "actual": 0.6801,
+            "bias": 0.0177
+          },
+          {
+            "bin": "[75%, 85%)",
+            "lo": 0.75,
+            "hi": 0.85,
+            "n": 1823,
+            "pred": 0.7979,
+            "actual": 0.8047,
+            "bias": -0.0068
+          },
+          {
+            "bin": "[85%, 95%)",
+            "lo": 0.85,
+            "hi": 0.95,
+            "n": 1546,
+            "pred": 0.9006,
+            "actual": 0.9288,
+            "bias": -0.0282
+          },
+          {
+            "bin": "[95%, 100%)",
+            "lo": 0.95,
+            "hi": 1.0,
+            "n": 1088,
+            "pred": 0.9777,
+            "actual": 0.9862,
+            "bias": -0.0085
+          }
+        ]
+      },
+      "black_win": {
+        "ece": 0.00555,
+        "tail_ece": 0.0026,
+        "max_bin_err_n25": 0.0655,
+        "mean_pred": 0.1976,
+        "mean_actual": 0.1935,
+        "bias": 0.004,
+        "bins": [
+          {
+            "bin": "[0%, 5%)",
+            "lo": 0.0,
+            "hi": 0.05,
+            "n": 5939,
+            "pred": 0.0188,
+            "actual": 0.0146,
+            "bias": 0.0042
+          },
+          {
+            "bin": "[5%, 15%)",
+            "lo": 0.05,
+            "hi": 0.15,
+            "n": 5654,
+            "pred": 0.0928,
+            "actual": 0.0927,
+            "bias": 0.0002
+          },
+          {
+            "bin": "[15%, 25%)",
+            "lo": 0.15,
+            "hi": 0.25,
+            "n": 2359,
+            "pred": 0.1929,
+            "actual": 0.1908,
+            "bias": 0.0022
+          },
+          {
+            "bin": "[25%, 35%)",
+            "lo": 0.25,
+            "hi": 0.35,
+            "n": 1253,
+            "pred": 0.2944,
+            "actual": 0.2706,
+            "bias": 0.0238
+          },
+          {
+            "bin": "[35%, 45%)",
+            "lo": 0.35,
+            "hi": 0.45,
+            "n": 775,
+            "pred": 0.3974,
+            "actual": 0.3897,
+            "bias": 0.0078
+          },
+          {
+            "bin": "[45%, 55%)",
+            "lo": 0.45,
+            "hi": 0.55,
+            "n": 476,
+            "pred": 0.4973,
+            "actual": 0.5,
+            "bias": -0.0027
+          },
+          {
+            "bin": "[55%, 65%)",
+            "lo": 0.55,
+            "hi": 0.65,
+            "n": 368,
+            "pred": 0.5991,
+            "actual": 0.5924,
+            "bias": 0.0067
+          },
+          {
+            "bin": "[65%, 75%)",
+            "lo": 0.65,
+            "hi": 0.75,
+            "n": 295,
+            "pred": 0.6994,
+            "actual": 0.6339,
+            "bias": 0.0655
+          },
+          {
+            "bin": "[75%, 85%)",
+            "lo": 0.75,
+            "hi": 0.85,
+            "n": 311,
+            "pred": 0.803,
+            "actual": 0.8199,
+            "bias": -0.017
+          },
+          {
+            "bin": "[85%, 95%)",
+            "lo": 0.85,
+            "hi": 0.95,
+            "n": 414,
+            "pred": 0.9036,
+            "actual": 0.9058,
+            "bias": -0.0022
+          },
+          {
+            "bin": "[95%, 100%)",
+            "lo": 0.95,
+            "hi": 1.0,
+            "n": 601,
+            "pred": 0.9795,
+            "actual": 0.99,
+            "bias": -0.0105
+          }
+        ]
+      }
+    },
+    "expected_score_ece_10bin": 0.00467,
+    "macro_class_ece": 0.0088
+  },
+  "calibration_subgroups": {
+    "All Positions": {
+      "n": 18445,
+      "exp_ece_10": 0.00467,
+      "macro_class_ece": 0.0088,
+      "white_ece": 0.00576,
+      "white_tail_ece": 0.00142,
+      "draw_ece": 0.0151,
+      "draw_tail_ece": 0.01277,
+      "black_ece": 0.00555,
+      "black_tail_ece": 0.0026
+    },
+    "2400-2599 (min Elo < 2600)": {
+      "n": 15697,
+      "exp_ece_10": 0.00696,
+      "macro_class_ece": 0.01095,
+      "white_ece": 0.00864,
+      "white_tail_ece": 0.00224,
+      "draw_ece": 0.01577,
+      "draw_tail_ece": 0.01366,
+      "black_ece": 0.00844,
+      "black_tail_ece": 0.00377
+    },
+    "2600+ GM": {
+      "n": 2748,
+      "exp_ece_10": 0.01401,
+      "macro_class_ece": 0.0213,
+      "white_ece": 0.01425,
+      "white_tail_ece": 0.00749,
+      "draw_ece": 0.02855,
+      "draw_tail_ece": 0.01175,
+      "black_ece": 0.0211,
+      "black_tail_ece": 0.01286
+    },
+    "2700+ Super-GM": {
+      "n": 606,
+      "exp_ece_10": 0.02691,
+      "macro_class_ece": 0.04238,
+      "white_ece": 0.05236,
+      "white_tail_ece": 0.02836,
+      "draw_ece": 0.04766,
+      "draw_tail_ece": 0.0183,
+      "black_ece": 0.02712,
+      "black_tail_ece": 0.00912
+    },
+    "Opening (Moves 7-15)": {
+      "n": 5620,
+      "exp_ece_10": 0.00811,
+      "macro_class_ece": 0.01395,
+      "white_ece": 0.01041,
+      "white_tail_ece": 0.00245,
+      "draw_ece": 0.02151,
+      "draw_tail_ece": 0.03871,
+      "black_ece": 0.00993,
+      "black_tail_ece": 0.00588
+    },
+    "Early Middlegame (16-25)": {
+      "n": 4933,
+      "exp_ece_10": 0.00829,
+      "macro_class_ece": 0.01287,
+      "white_ece": 0.01217,
+      "white_tail_ece": 0.00531,
+      "draw_ece": 0.015,
+      "draw_tail_ece": 0.01652,
+      "black_ece": 0.01145,
+      "black_tail_ece": 0.00193
+    },
+    "Late Middlegame (26-40)": {
+      "n": 5023,
+      "exp_ece_10": 0.01335,
+      "macro_class_ece": 0.01442,
+      "white_ece": 0.00972,
+      "white_tail_ece": 0.00613,
+      "draw_ece": 0.01836,
+      "draw_tail_ece": 0.0148,
+      "black_ece": 0.01518,
+      "black_tail_ece": 0.006
+    },
+    "Endgame (Moves 41+)": {
+      "n": 2869,
+      "exp_ece_10": 0.01458,
+      "macro_class_ece": 0.0162,
+      "white_ece": 0.01944,
+      "white_tail_ece": 0.00259,
+      "draw_ece": 0.01428,
+      "draw_tail_ece": 0.00713,
+      "black_ece": 0.01487,
+      "black_tail_ece": 0.00546
+    },
+    "Time Trouble (either)": {
+      "n": 3565,
+      "exp_ece_10": 0.01828,
+      "macro_class_ece": 0.01759,
+      "white_ece": 0.01657,
+      "white_tail_ece": 0.009,
+      "draw_ece": 0.01885,
+      "draw_tail_ece": 0.01008,
+      "black_ece": 0.01735,
+      "black_tail_ece": 0.00438
+    },
+    "Normal Clocks": {
+      "n": 14880,
+      "exp_ece_10": 0.0046,
+      "macro_class_ece": 0.01023,
+      "white_ece": 0.00744,
+      "white_tail_ece": 0.00286,
+      "draw_ece": 0.01665,
+      "draw_tail_ece": 0.01465,
+      "black_ece": 0.00659,
+      "black_tail_ece": 0.00344
+    }
+  }
+}
