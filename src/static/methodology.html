@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HumanFish — Methodology, Audits &amp; Downloads</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #f3f4f2;
+      --surface: #ffffff;
+      --surface-alt: #f8f9f7;
+      --border: #d8ddd6;
+      --ink: #161a17;
+      --muted: #525d56;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --blue: #1d4ed8;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --slate: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.62;
+      letter-spacing: 0;
+    }
+    a { color: var(--green); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand-link { font-size: 16px; font-weight: 700; color: var(--ink); text-decoration: none; }
+    .nav-tabs {
+      display: inline-flex;
+      background: #eaede9;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .nav-tab {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 4px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+    .nav-tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+    .nav-tab:hover { text-decoration: none; color: var(--ink); }
+    .toc-links { display: flex; gap: 14px; font-size: 12px; font-weight: 600; flex-wrap: wrap; }
+    .toc-links a { color: var(--muted); }
+    .toc-links a:hover { color: var(--ink); }
+
+    .band { width: 100%; padding: 44px 22px; border-bottom: 1px solid var(--border); }
+    .band.white { background: var(--surface); }
+    .band.tinted { background: var(--bg); }
+    .container { max-width: 990px; margin: 0 auto; }
+
+    .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--green); margin-bottom: 10px; }
+    h1 { font-size: 33px; line-height: 1.18; font-weight: 800; color: var(--ink); margin-bottom: 16px; max-width: 820px; }
+    .lead { font-size: 15.5px; color: var(--muted); max-width: 820px; margin-bottom: 26px; }
+    h2 { font-size: 22px; line-height: 1.25; font-weight: 750; color: var(--ink); margin-bottom: 12px; }
+    h3 { font-size: 15px; font-weight: 700; color: var(--ink); margin: 22px 0 8px; }
+    p { margin-bottom: 14px; color: #272e2a; font-size: 14.5px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: #ebeeea;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--ink);
+    }
+    pre {
+      background: #1b201d;
+      color: #eef2ee;
+      padding: 16px 18px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.55;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin: 14px 0;
+    }
+    pre code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 760px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      h1 { font-size: 25px; }
+    }
+    .kpi { border-left: 3px solid var(--green); padding-left: 12px; }
+    .kpi-num { font-size: 25px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .kpi-lbl { font-size: 12px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 16px; }
+    @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
+
+    .fig-wrap {
+      margin: 22px 0 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px 20px;
+    }
+    .band.white .fig-wrap { background: var(--surface-alt); }
+    .fig-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .fig-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .fig-sub { font-size: 12px; color: var(--muted); }
+    .fig-caption { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    svg.chart { width: 100%; height: auto; display: block; }
+
+    .table-scroll { overflow-x: auto; margin: 14px 0; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table th {
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 9px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 8px 9px;
+      border-bottom: 1px solid #e5e9e4;
+      vertical-align: middle;
+    }
+    table.data-table tr.highlight td { background: #eef8f1; font-weight: 700; }
+    table.data-table tr.subhead td {
+      background: #edf0ec;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 9px;
+    }
+    table.data-table th.num, table.data-table td.num { text-align: right; white-space: nowrap; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .badge.yes { background: var(--green-soft); color: #166534; }
+    .badge.part { background: var(--amber-soft); color: #92400e; }
+    .badge.no { background: var(--red-soft); color: #991b1b; }
+
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      background: var(--green);
+      color: #ffffff;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .dl-btn:hover { background: #166534; text-decoration: none; color: #ffffff; }
+    .dl-btn.secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .dl-btn.secondary:hover { background: #eaede9; color: var(--ink); }
+
+    .callout {
+      border-left: 3px solid var(--amber);
+      background: #fffbeb;
+      padding: 12px 16px;
+      border-radius: 0 5px 5px 0;
+      margin: 18px 0;
+      font-size: 13.5px;
+      color: #451a03;
+    }
+    .callout.green { border-left-color: var(--green); background: #f0fdf4; color: #14532d; }
+    .callout strong { color: inherit; }
+
+    .ex-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 22px 0 28px;
+    }
+    @media (max-width: 960px) { .ex-grid { grid-template-columns: 1fr; } }
+    .ex-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ex-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    .ex-tag.amber { color: var(--amber); }
+    .ex-tag.red { color: var(--red); }
+    .ex-head { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+    .ex-sub { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ex-visual {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .mini-board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid #2b2620;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #b58863;
+    }
+    .mini-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+    .mini-sq { position: relative; display: flex; align-items: center; justify-content: center; }
+    .mini-sq.light { background: #f0d9b5; }
+    .mini-sq.dark { background: #b58863; }
+    .mini-sq img { width: 88%; height: 88%; user-select: none; pointer-events: none; }
+    .mini-arrows {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .mini-bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .mini-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-bar-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .mini-bar-track {
+      flex: 1;
+      width: 18px;
+      border-radius: 3px;
+      border: 1px solid #2b2620;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #1f2421;
+    }
+    .mini-bar-val {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .mini-bar-val.hum { color: var(--green); }
+    .ex-wdl {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 6px 8px;
+      background: var(--surface);
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .ex-body { font-size: 12.5px; color: #272e2a; line-height: 1.5; margin: 0; }
+    .ex-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      flex-wrap: wrap;
+    }
+    .ex-res { font-weight: 700; color: var(--ink); }
+    .ex-link { font-weight: 600; color: var(--green); text-decoration: none; white-space: nowrap; }
+    .ex-link:hover { text-decoration: underline; }
+
+    footer { padding: 24px 22px; font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-left">
+      <a class="brand-link" href="/">HumanFish</a>
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <a class="nav-tab" href="/"><i data-lucide="tv" width="13" height="13"></i>Live Broadcast Viewer</a>
+        <a class="nav-tab active" href="/methodology"><i data-lucide="book-open" width="13" height="13"></i>Methodology &amp; Downloads</a>
+      </nav>
+    </div>
+    <div class="toc-links">
+      <a href="#algorithm">Algorithm</a>
+      <a href="#prospective">Nov 2026 Holdout</a>
+      <a href="#ablations">Same-Learner Ablations</a>
+      <a href="#slices">Phases &amp; Subgroups</a>
+      <a href="#calibration">Per-Class Calibration</a>
+      <a href="#downloads">Downloads</a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="band white">
+    <div class="container">
+      <div class="eyebrow">Technical Writeup &amp; Open Release</div>
+      <h1>HumanFish: Predicting Who Actually Wins a Human Chess Game</h1>
+      <p class="lead">
+        The eval bar on a chess broadcast answers the wrong question. It tells you what happens if two 3600-Elo engines
+        play perfectly with infinite time. What you actually want to know while watching humans play is:
+        <strong>who is going to win from here, how likely is a draw, and why?</strong>
+      </p>
+      <p style="font-size:15px;color:#272e2a;max-width:820px;margin-bottom:26px;">
+        <strong>HumanFish</strong> is an open hybrid model trained on <strong>550,001 tournament positions (91,720 human 2400–2900 games)</strong>
+        combining <strong>Stockfish 19</strong>, <strong>Leela Chess Zero</strong>, a grandmaster move predictor
+        (<strong>DSC-150M</strong>), and <strong>live tournament clocks</strong>. It outputs calibrated
+        <code>White Win / Draw / Black Win</code> odds—and shows the concrete moves behind every disagreement right on the board.
+      </p>
+
+      <h3 style="margin-top:4px;margin-bottom:4px;">Three Real Positions Where Stockfish Misleads</h3>
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:0;">
+        Green arrows are objectively sound; red arrows blunder. Arrow width and badges show our clock-calibrated GM move
+        probabilities; the slim bars compare Stockfish 19 (left) against HumanFish W/D/L (right).
+      </p>
+      <div class="ex-grid" id="exampleGrid"></div>
+
+      <div class="kpi-strip">
+        <div class="kpi">
+          <div class="kpi-num">70.6% <span style="font-size:15px;font-weight:600;color:var(--muted)">vs 65.1%</span></div>
+          <div class="kpi-lbl">3-Way Outcome Accuracy</div>
+          <div class="kpi-sub">Nov 2026 games vs Raw SF19 (72.5% Sept–Oct)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">82.8% <span style="font-size:15px;font-weight:600;color:var(--muted)">vs 80.1%</span></div>
+          <div class="kpi-lbl">Decisive Winner Pick</div>
+          <div class="kpi-sub">Correct winner on decisive Nov games (84.5% Sept–Oct)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">51.6% <span style="font-size:15px;font-weight:600;color:var(--muted)">vs 20.1%</span></div>
+          <div class="kpi-lbl">Avg Prob on True Outcome</div>
+          <div class="kpi-sub">2.6× higher likelihood than Raw SF19 (LL 0.6615 vs 1.6041)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">0.88%</div>
+          <div class="kpi-lbl">Per-Class Calibration Error</div>
+          <div class="kpi-sub">Avg error across W / D / B probabilities (ECE = 0.0088)</div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:28px;">TL;DR — Future November 2026 Tournaments (450 Games, 2,698 Positions)</h3>
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px;">
+        Frozen weights scored once on completed November 2026 master/GM games (including World Chess Championship Games
+        1–2, London Chess Classic Masters, Total Chess Finals, and Jerusalem Masters). For log-loss, lower is better:
+        <code>0.00</code> is a crystal ball, <code>1.10</code> is guessing 33/33/33.
+      </p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th class="num">3-Way Accuracy (W/D/B)</th>
+              <th class="num">Decisive Winner Pick</th>
+              <th class="num">Avg Prob on True Outcome</th>
+              <th class="num">WDL Log-Loss (Lower = Better)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Elo + Move Number Only (no board)</td>
+              <td class="num">55.0%</td>
+              <td class="num">69.6%</td>
+              <td class="num">38.6%</td>
+              <td class="num">0.9522</td>
+            </tr>
+            <tr>
+              <td><strong>Raw Stockfish 19</strong> (what broadcasts show)</td>
+              <td class="num">65.1%</td>
+              <td class="num">80.1%</td>
+              <td class="num">20.1%</td>
+              <td class="num">1.6041</td>
+            </tr>
+            <tr>
+              <td>Raw <code>DSC-150M</code> (searchless GM neural net)</td>
+              <td class="num">68.5%</td>
+              <td class="num">80.9%</td>
+              <td class="num">48.2%</td>
+              <td class="num">0.7299</td>
+            </tr>
+            <tr>
+              <td>Same-Learner LightGBM: Stockfish 19 + Elo + Board</td>
+              <td class="num">69.2%</td>
+              <td class="num">81.6%</td>
+              <td class="num">50.0%</td>
+              <td class="num">0.6938</td>
+            </tr>
+            <tr>
+              <td>Same-Learner LightGBM: Stockfish 19 + Clocks (no DSC/Lc0)</td>
+              <td class="num">69.7%</td>
+              <td class="num">82.6%</td>
+              <td class="num">50.6%</td>
+              <td class="num">0.6807</td>
+            </tr>
+            <tr>
+              <td>HumanFish — Board Only (no clocks)</td>
+              <td class="num">70.3%</td>
+              <td class="num">82.7%</td>
+              <td class="num">51.2%</td>
+              <td class="num">0.6692</td>
+            </tr>
+            <tr class="highlight">
+              <td>HumanFish — Full Model (With Time)</td>
+              <td class="num">70.6%</td>
+              <td class="num">82.8%</td>
+              <td class="num">51.6%</td>
+              <td class="num">0.6615</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THE IDEA & PIPELINE -->
+  <section class="band tinted" id="algorithm">
+    <div class="container">
+      <h2>1. The Core Idea</h2>
+      <p>
+        A natural first attempt at a human eval bar is to run Stockfish MultiPV and look for "only moves"—positions where
+        the best move is <code>+3.5</code> and the second-best move is <code>-2.0</code>. That misses half the problem.
+        Recapturing a hanging queen and finding a quiet prophylactic king retreat look identical to MultiPV, even though
+        any player finds the recapture 99% of the time and grandmasters miss the quiet move 80% of the time.
+      </p>
+      <p>
+        MultiPV measures <strong>fragility</strong>. It doesn't measure <strong>obviousness</strong>. To get both, you
+        pair an engine (what is objectively true) with a human move model (what a player at that Elo will actually play).
+        Then you add two things super-GM games actually turn on: <strong>Leela Chess Zero</strong> (which sees fortresses
+        and long-term compensation differently from Stockfish) and <strong>the clock</strong>.
+      </p>
+      <p>
+        Finally, we predict three probabilities <code>(White Win, Draw, Black Win)</code> instead of a single number. A
+        <code>0.00</code> Berlin endgame (<code>4 / 92 / 4</code>) and a <code>0.00</code> time-scramble Najdorf
+        (<code>32 / 36 / 32</code>) both sit at 50% expected score, yet one game is over and the other is on fire.
+      </p>
+
+      <div class="fig-wrap">
+        <div class="fig-header">
+          <div class="fig-title">Figure 1. Architecture Pipeline</div>
+          <div class="fig-sub">Four signal families → 162 features → blended W/D/L ensemble → move-level explainer</div>
+        </div>
+        <svg class="chart" viewBox="0 0 980 280" role="img" aria-label="Architecture pipeline">
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <polygon points="0 0, 8 4, 0 8" fill="#525d56" />
+            </marker>
+          </defs>
+          <rect x="8" y="76" width="144" height="126" rx="6" fill="#ffffff" stroke="#161a17" stroke-width="1.5" />
+          <text x="80" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#161a17">Live Position</text>
+          <text x="80" y="122" text-anchor="middle" font-size="10.5" fill="#525d56">Board + 7-ply history</text>
+          <text x="80" y="140" text-anchor="middle" font-size="10.5" fill="#525d56">White / Black FIDE Elo</text>
+          <text x="80" y="158" text-anchor="middle" font-size="10.5" fill="#525d56">Pre-move Clocks &amp; TC</text>
+          <text x="80" y="176" text-anchor="middle" font-size="10.5" fill="#525d56">Moves to Move-40</text>
+
+          <path d="M152,110 L194,40" stroke="#525d56" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+          <path d="M152,126 L194,106" stroke="#525d56" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+          <path d="M152,148 L194,172" stroke="#525d56" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+          <path d="M152,164 L194,238" stroke="#525d56" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+
+          <rect x="198" y="10" width="292" height="56" rx="5" fill="#eef8f1" stroke="#15803d" stroke-width="1.5" />
+          <text x="212" y="31" font-size="11.5" font-weight="700" fill="#166534">1. DSC-150M + Regret (LOGO -0.0052)</text>
+          <text x="212" y="50" font-size="10.5" fill="#272e2a">Top-5 GM moves p(m|s,Elo) + WDL + entropy</text>
+
+          <rect x="198" y="76" width="292" height="56" rx="5" fill="#f0f6ff" stroke="#1d4ed8" stroke-width="1.5" />
+          <text x="212" y="97" font-size="11.5" font-weight="700" fill="#1e40af">2. Leela Chess Zero (LOGO -0.0044)</text>
+          <text x="212" y="116" font-size="10.5" fill="#272e2a">t3-512x15x16h (200n) WDL &amp; Lc0-SF split</text>
+
+          <rect x="198" y="142" width="292" height="56" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.5" />
+          <text x="212" y="163" font-size="11.5" font-weight="700" fill="#92400e">3. Stockfish 19 + Regret (LOGO -0.0033)</text>
+          <text x="212" y="182" font-size="10.5" fill="#272e2a">d6/d12/250k MultiPV=5 + 60k cands + 2-ply</text>
+
+          <rect x="198" y="208" width="292" height="56" rx="5" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5" />
+          <text x="212" y="229" font-size="11.5" font-weight="700" fill="#991b1b">4. Causal OTB Clocks (LOGO -0.0065)</text>
+          <text x="212" y="248" font-size="10.5" fill="#272e2a">Sec/move to 40, clock ratio, think time, TT flags</text>
+
+          <path d="M490,38 L534,116" stroke="#525d56" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+          <path d="M490,104 L534,129" stroke="#525d56" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+          <path d="M490,170 L534,144" stroke="#525d56" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+          <path d="M490,236 L534,158" stroke="#525d56" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+
+          <rect x="538" y="66" width="196" height="144" rx="6" fill="#ffffff" stroke="#161a17" stroke-width="1.5" />
+          <text x="636" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#161a17">Blended W/D/L Ensemble</text>
+          <rect x="553" y="102" width="166" height="25" rx="4" fill="#eef8f1" stroke="#15803d" />
+          <text x="636" y="119" text-anchor="middle" font-size="10.5" font-weight="600" fill="#166534">LightGBM (3-seed) • 76.2%</text>
+          <rect x="553" y="134" width="166" height="25" rx="4" fill="#f8f9f7" stroke="#525d56" />
+          <text x="636" y="151" text-anchor="middle" font-size="10.5" font-weight="600" fill="#161a17">PyTorch ResMLP • 18.4%</text>
+          <rect x="553" y="166" width="166" height="25" rx="4" fill="#f8f9f7" stroke="#525d56" />
+          <text x="636" y="183" text-anchor="middle" font-size="10.5" font-weight="600" fill="#161a17">CatBoost GPU • 5.4%</text>
+
+          <line x1="734" y1="138" x2="772" y2="138" stroke="#15803d" stroke-width="2" marker-end="url(#arr)" />
+
+          <rect x="776" y="48" width="196" height="180" rx="6" fill="#1b201d" stroke="#161a17" stroke-width="1.5" />
+          <text x="874" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Calibrated Outputs</text>
+          <text x="874" y="98" text-anchor="middle" font-size="11" fill="#86efac">P(White) / P(Draw) / P(Black)</text>
+          <text x="874" y="116" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Macro Class ECE: 0.0088</text>
+          <line x1="794" y1="130" x2="954" y2="130" stroke="#374151" />
+          <text x="874" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#fde68a">Move-Level Explainer</text>
+          <text x="874" y="168" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Exact Counterfactual Waterfall</text>
+          <text x="874" y="186" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Prob-Weighted Eval Arrows</text>
+          <text x="874" y="204" text-anchor="middle" font-size="10.5" fill="#cbd5e1">SF19 / Lc0 / Tempting Trap PVs</text>
+        </svg>
+        <div class="fig-caption">
+          Tower numbers are exact <strong>leave-one-group-out</strong> log-loss drops under the same LightGBM learner on
+          Dev-Test (<code>N = 18,445</code>). Every tower pulls real, non-redundant weight.
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h3>Data Hygiene (The Traps That Bite You)</h3>
+          <p>
+            We pulled all 82 monthly archives of the Lichess Broadcast Database (<code>2020-01</code> to
+            <code>2026-10</code>). Three subtle bugs will quietly wreck your dataset if you don't look at raw PGNs:
+          </p>
+          <p>
+            <strong>1. Engine tournaments live inside Lichess Broadcasts.</strong> TCEC (3300–3500 Elo) is relayed right
+            alongside human events. If you only filter <code>Elo ≥ 2400</code>, Stockfish-vs-Leela games pollute your
+            "2700+ human" set. We enforce <code>2400 ≤ Elo ≤ 2900</code>, Standard chess only, and block engine/Chess960
+            relays.
+          </p>
+          <p>
+            <strong>2. Clock headers are messy—and easy to leak.</strong> Over 30% of broadcast games say
+            <code>TimeControl="?"</code> or free text. When tournament rules are in the header, we parse them directly.
+            Otherwise we infer initial time, increment, and move-40 status strictly from <code>%clk</code> timestamps
+            already observed <em>before</em> the current ply—never peeking ahead at move 40 or how long the game lasts.
+          </p>
+          <p>
+            <strong>3. Position sampling matters.</strong> From each deduplicated game (<code>≥ 16</code> plies,
+            <code>≥ 60%</code> valid clocks), we divide <code>[12, total_plies - 1]</code> into 6 equal temporal buckets
+            and pick 1 ply uniformly per bucket. That keeps long endgames from drowning out middlegames (68.8% of test
+            positions have <code>|SF cp| ≤ 80</code>; only 18.8% are <code>&gt; 200 cp</code>).
+          </p>
+        </div>
+        <div>
+          <h3>Splits, Compute &amp; Honest Scope</h3>
+          <p>
+            <strong>Train:</strong> <code>2020-01</code>–<code>2026-06</code> (509,599 positions / 84,979 games; 31,187
+            at 2700+).<br/>
+            <strong>Val (early stopping, blend &amp; calibration):</strong> <code>2026-07</code>–<code>2026-08</code>
+            (21,957 positions / 3,663 games).<br/>
+            <strong>Dev-Test:</strong> <code>2026-09</code>–<code>2026-10</code> (18,445 positions / 3,078 games / 91
+            events / 943 players). Held out from training and used during development.<br/>
+            <strong>Prospective Holdout:</strong> <code>2026-11-01</code>–<code>2026-11-26</code> (2,698 positions /
+            450 games / 13 tournaments / 185 players), frozen weights scored <strong>once</strong>.
+          </p>
+          <p>
+            <strong>Time-control mix:</strong> Broadcast archives mix all OTB formats, and we keep all three while
+            conditioning on time control explicitly: <strong>Train</strong> is <code>61.8%</code> Classical /
+            <code>16.8%</code> Rapid / <code>21.5%</code> Blitz; <strong>Dev-Test</strong> is <code>82.6%</code> Classical /
+            <code>11.4%</code> Rapid / <code>6.0%</code> Blitz; <strong>Prospective Nov 2026</strong> is <code>51.5%</code>
+            Classical / <code>26.9%</code> Rapid / <code>21.6%</code> Blitz. Classical-only slices are broken out separately below.
+          </p>
+          <p>
+            <strong>Cost:</strong> Feature extraction across 550k positions ran on 32 Spot NVIDIA L4s (<code>DSC-150M</code>
+            at 360 pos/s + <code>lc0-cuda</code> 200n) pipelined into 16 Spot 64-vCPU machines (Stockfish 19 250k +
+            2-ply refutation at 76 pos/s per box). Total wall time was ~75 minutes for roughly <strong>$25</strong>.
+          </p>
+          <p>
+            <strong>Scope caveat:</strong> Our statistical power is strongest across 2400–2900 master/GM play and 2600+
+            GMs. Pure 2700+ samples are still small (101 games dev; 57 games Nov), so event-clustered 95% intervals on
+            2700+ alone remain wide. We report them explicitly below.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PROSPECTIVE HOLDOUT -->
+  <section class="band white" id="prospective">
+    <div class="container">
+      <h2>2. Prospective Test: November 2026 (Scored Once, Frozen Weights)</h2>
+      <p>
+        Once you iterate on a test set (even without tuning hyperparameters on it), it stops being truly sealed. So we
+        froze every model weight and calibrator, pulled 450 completed human 2400+ games played between
+        <strong>November 1 and November 26, 2026</strong> across 13 tournaments, and evaluated them once.
+      </p>
+
+      <div class="fig-wrap">
+        <div class="fig-header">
+          <div class="fig-title">Figure 2. Prospective November 2026 Holdout (Lower is Better)</div>
+          <div class="fig-sub">N = 2,698 positions • 450 games • 13 tournaments • 185 players</div>
+        </div>
+        <svg class="chart" id="chartNov2026" viewBox="0 0 960 285"></svg>
+        <div class="fig-caption">
+          The gain held—and slightly widened—on future games. Frozen HumanFish (<code>0.6615</code>) beats the matched
+          same-learner LightGBM Stockfish baseline (<code>0.6938</code>) by <strong>-0.0323</strong> (tournament-clustered
+          95% CI <code>[-0.0441, -0.0104]</code>, <code>p = 0.006</code>) and clean SF19 + Clocks (<code>0.6807</code>) by
+          <strong>-0.0192</strong> (<code>p &lt; 0.0005</code>). It also beats No-DSC SF19 + Lc0 + Clocks
+          (<code>0.6678</code>) and Raw <code>DSC-150M</code> (<code>0.7299</code>).
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="novSliceTable">
+          <thead>
+            <tr>
+              <th>November 2026 Prospective Slice</th>
+              <th class="num">Positions</th>
+              <th class="num">Games / Tours</th>
+              <th class="num">Same-Learner LGBM SF19</th>
+              <th class="num">Frozen HumanFish</th>
+              <th class="num">Delta</th>
+              <th class="num">Tour-Clustered 95% CI</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SAME-LEARNER ABLATIONS -->
+  <section class="band tinted" id="ablations">
+    <div class="container">
+      <h2>3. What Actually Matters? Same-Learner Ablations</h2>
+      <p>
+        An easy mistake in tabular ML is comparing a simple linear baseline against a heavy GBDT ensemble and crediting
+        the entire win to your fancy features. Indeed, our initial 10-feature logistic Stockfish baseline got
+        <code>0.7171</code> on Dev-Test, whereas training the <strong>exact same 3-seed LightGBM learner</strong> on
+        just Stockfish 19 + Elo + board features already drops it to <code>0.6688</code>. Over half of the naive gap
+        was model class.
+      </p>
+      <p>
+        The remaining <strong>-0.0274 nats</strong> on Dev-Test (<code>0.6413</code> vs. <code>0.6688</code>) and
+        <strong>-0.0323</strong> on November 2026 is pure feature signal. To isolate each piece cleanly, every
+        cumulative step and <strong>Leave-One-Group-Out (LOGO)</strong> drop strips out every direct and interaction
+        feature derived from that component, using the exact same 3-seed LightGBM learner:
+      </p>
+
+      <div class="fig-wrap">
+        <div class="fig-header">
+          <div class="fig-title">Figure 3. Cumulative Ladder (Left) &amp; Leave-One-Group-Out Cost (Right)</div>
+          <div class="fig-sub">Identical 3-seed LightGBM learner throughout; error bars are event-clustered 95% CIs (91 events)</div>
+        </div>
+        <svg class="chart" id="chartAblationDual" viewBox="0 0 980 325"></svg>
+        <div class="fig-caption">
+          <strong>All four towers earn their keep.</strong> Dropping any one of them—along with all of its derived
+          interactions—hurts log-loss cleanly under 91-event clustering (all <code>p ≤ 0.0005</code>):
+          <strong>Causal OTB Clocks</strong> (<code>+0.0065</code>), <strong>DSC-150M + Regret</strong>
+          (<code>+0.0052</code>), <strong>Leela Lc0</strong> (<code>+0.0044</code>), and <strong>Stockfish 19 +
+          Regret</strong> (<code>+0.0033</code>). Explicit 1-ply/2-ply regret adds <code>+0.0007</code> on top of all
+          three engines (<code>p = 0.002</code>), and SF MultiPV/depth adds <code>+0.0002</code> (vs.
+          <code>-0.0039</code> on SF alone) while powering the on-board arrows and refutations.
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="ablationTable">
+          <thead>
+            <tr>
+              <th>Model / Controlled Ablation (Dev-Test 2026-09/10, N = 18,445)</th>
+              <th class="num">Feats</th>
+              <th class="num">WDL Log-Loss</th>
+              <th class="num">Brier</th>
+              <th class="num">Exp ECE (10)</th>
+              <th class="num">Macro Class ECE</th>
+              <th class="num">Δ vs LGBM SF19</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3>Are the Error Bars Real? (Game vs. Event vs. Player Clustering)</h3>
+      <p>
+        Resampling by game assumes games in the same tournament or by the same player are independent. They aren't.
+        Clustering by <strong>event</strong> (91 tournament clusters) or <strong>player</strong> (943 players) widens
+        the 95% intervals—and every major win still clears zero cleanly:
+      </p>
+      <div class="table-scroll">
+        <table class="data-table" id="ciTable">
+          <thead>
+            <tr>
+              <th>Paired Comparison (&lt; 0 = First Model Better)</th>
+              <th class="num">Point Δ</th>
+              <th class="num">Game CI (3,078)</th>
+              <th class="num">Event CI (91)</th>
+              <th class="num">Player CI (943)</th>
+              <th class="num">Boot p (2000 ev)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3>Did <code>DSC-150M</code> Leak Into Our Training Set?</h3>
+      <p>
+        Good question: <code>DSC-150M</code> was fine-tuned on classical OTB games up through mid-2026, which overlaps our
+        <code>2020–2026-06</code> training window (though <em>not</em> our <code>2026-09/10</code> or <code>2026-11</code>
+        test sets). That can't inflate test scores, but it <em>could</em> make our ensemble over-trust <code>DSC-150M</code>
+        if its predictions were sharply overfit on training games.
+      </p>
+      <p>
+        We checked directly: on Classical OTB, <code>DSC-150M</code>'s raw WDL log-loss is <code>0.7013</code> on Train
+        (<code>N = 61,733</code>), <code>0.7020</code> on Val, <code>0.6903</code> on post-cutoff Dev-Test, and
+        <code>0.6760</code> on Prospective Nov 2026 (Top-1 move accuracy: <code>63.0%</code> Train vs. <code>62.1%</code>
+        Dev-Test and <code>63.0%</code> Nov). Because <code>DSC-150M</code> was pretrained on 1.28B positions with only
+        two light fine-tuning passes, there is essentially zero in-sample WDL overfitting. We also tested down-weighting
+        <code>DSC-150M</code> by blending our Full model with a No-DSC (<code>SF19 + Lc0 + Clocks</code>) model on Val;
+        re-blending left out-of-sample log-loss essentially unchanged (<code>0.6413 → 0.6415</code> dev;
+        <code>0.6615 → 0.6614</code> Nov), confirming the ensemble isn't being misled by stacking leakage.
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. PHASES & SUBGROUPS -->
+  <section class="band white" id="slices">
+    <div class="container">
+      <h2>4. Where Do the Gains Actually Come From?</h2>
+      <p>
+        A fair worry with any chess outcome model is that late, already-decided positions inflate aggregate metrics.
+        Slicing by <strong>move number</strong>, <strong>material phase</strong>, and <strong>objective decidedness</strong>
+        shows the exact opposite: the lift over Stockfish is <em>largest</em> in openings (<code>-0.0291</code>),
+        full-board middlegames (<code>-0.0306</code>; <code>-0.0392</code> in Nov early middlegames), and unclear
+        positions (<code>|cp| ≤ 80</code>: <code>-0.0300</code>), and smallest once the board is already decided
+        (<code>|cp| &gt; 200</code>: <code>-0.0180</code>).
+      </p>
+
+      <div class="fig-wrap">
+        <div class="fig-header">
+          <div class="fig-title">Figure 4. Subgroup Forest Plot — HumanFish minus Same-Learner LGBM SF19</div>
+          <div class="fig-sub">Dev-Test (2026-09/10) • Whiskers are conservative 91-event cluster bootstrap 95% CIs</div>
+        </div>
+        <svg class="chart" id="chartForest" viewBox="0 0 960 470"></svg>
+        <div class="fig-caption">
+          Every subgroup except the thin <code>2700+</code> slice (101 games / 19 events, point estimate
+          <code>-0.0261</code>, Event CI <code>[-0.0638, +0.0109]</code>, <code>p = 0.086</code>) excludes zero under
+          event clustering. At <code>2600+ GM</code> (458 games / 31 events), the gain is <code>-0.0306</code>
+          (<code>[-0.0479, -0.0164]</code>, <code>p = 0.0005</code> (1999/2000)).
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="sliceTable">
+          <thead>
+            <tr>
+              <th>Subgroup (Dev-Test 2026-09/10)</th>
+              <th class="num">Pos (Games / Ev)</th>
+              <th class="num">Elo Floor</th>
+              <th class="num">LGBM SF19</th>
+              <th class="num">HumanFish</th>
+              <th class="num">Delta</th>
+              <th class="num">Event 95% CI</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PER-CLASS CALIBRATION & EXPLAINABILITY -->
+  <section class="band tinted" id="calibration">
+    <div class="container">
+      <h2>5. Calibration (Per-Class &amp; Tails) and Move-Level Explanations</h2>
+      <p>
+        Expected-score calibration can fool you: predicting <code>50/0/50</code> instead of <code>20/60/20</code> has
+        zero expected-score error while getting every class wrong. Below we measure sample-weighted Expected Calibration
+        Error <code>ECE = Σ (n_b / N) |mean(p_b) - mean(y_b)|</code> across <strong>11 tail-resolved bins</strong>
+        (<code>[0,5%), [5,15%), ..., [85,95%), [95,100%]</code>) separately for <strong>White Win</strong>,
+        <strong>Draw</strong>, and <strong>Black Win</strong>, plus <strong>Tail ECE</strong> restricted to extreme
+        predictions (<code>&lt; 15%</code> or <code>≥ 85%</code>).
+      </p>
+
+      <div class="fig-wrap">
+        <div class="fig-header">
+          <div class="fig-title">Figure 5. Per-Class Reliability Diagrams Including Extreme Tails (N = 18,445)</div>
+          <div class="fig-sub">11 tail-resolved bins; shaded bands mark the &lt;15% and ≥85% tails</div>
+        </div>
+        <svg class="chart" id="chartPerClassCal" viewBox="0 0 920 315"></svg>
+        <div class="fig-caption">
+          Macro per-class ECE is <strong>0.0088</strong> (vs. <code>0.0154</code> same-learner LGBM SF19,
+          <code>0.0459</code> raw DSC-150M, and <code>0.1668</code> raw Stockfish 19). White-win and Black-win tail
+          errors sit at <code>0.14%</code> and <code>0.26%</code> (draw tail: <code>1.28%</code>).
+        </div>
+      </div>
+
+      <h3>Per-Class Calibration by Rating, Phase &amp; Time Trouble</h3>
+      <div class="table-scroll">
+        <table class="data-table" id="calSubTable">
+          <thead>
+            <tr>
+              <th>Subgroup (HumanFish, Dev-Test)</th>
+              <th class="num">N</th>
+              <th class="num">Exp ECE (10)</th>
+              <th class="num">Macro Class ECE</th>
+              <th class="num">White ECE (Tail)</th>
+              <th class="num">Draw ECE (Tail)</th>
+              <th class="num">Black ECE (Tail)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3>Calibrated Move Arrows: System 1 Intuition + System 2 Calculation</h3>
+      <p>
+        Outcome log-loss validates the eval bar, not the percentages on the board arrows. Raw <code>DSC-150M</code> is
+        pure 1-ply intuition—it doesn't search and it doesn't see the clock. On routine moves that's fine. On a hard
+        saving move (Stockfish only-move gap <code>≥ 8 pp</code>, <code>DSC-150M &lt; 30%</code>), it fails badly: a
+        grandmaster smells danger, burns clock, and solves the tactic <strong>45.5%</strong> of the time on Dev-Test
+        (<strong>47.4%</strong> in Nov 2026) even though 1-ply intuition says <code>13.8%</code>. At the same time, raw
+        <code>DSC-150M</code> over-predicts tempting blunders (<code>26.5%</code> predicted vs. <code>14.0%</code>
+        actually played).
+      </p>
+      <p>
+        The fix is one tiny model that mirrors how humans actually choose moves: start from 1-ply intuition
+        (<code>α · log p_DSC(m)</code>), add a learned calculation offset from a 157 KB pure-NumPy residual MLP
+        conditioned on Stockfish move quality, <code>d6/d12</code> tactical visibility, Elo, and the mover's clock, and
+        normalize with a single softmax over candidates plus an <em>"other moves"</em> bucket.
+      </p>
+      <p>
+        Trained on 80k positions and audited with exact zero-truncation probabilities, it cuts move cross-entropy by
+        <strong>-0.1107 nats</strong> on Dev-Test (<code>1.0017 → 0.8910</code>, <code>p &lt; 0.0005</code>) and
+        <strong>-0.1098 nats</strong> on Prospective Nov 2026 (<code>1.0035 → 0.8937</code>). Top-1 move accuracy rises
+        from <code>62.2% → 66.6%</code> (Nov: <code>62.5% → 65.9%</code>), Nov arrow ECE drops nearly 3×
+        (<code>0.0116 → 0.0044</code>; Dev <code>0.0035</code>), and hidden saving moves jump from <code>13.8%</code>
+        raw to <code>42.5%</code> calibrated—right next to the actual <code>45.5%</code>:
+      </p>
+
+      <div class="table-scroll">
+        <table class="data-table" id="moveCalTable">
+          <thead>
+            <tr>
+              <th>Conditional Move Slice (Zero Top-5 Truncation)</th>
+              <th class="num">Dev N</th>
+              <th class="num">Raw DSC</th>
+              <th class="num">Cal Policy</th>
+              <th class="num">Actual GM</th>
+              <th class="num">Nov 2026 (Raw → Cal vs Actual)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="callout green">
+        <strong>Model attribution without SHAP noise:</strong> Telling a viewer that <code>dsc_d_white</code> shifted
+        draw odds by +14% says nothing about the board. Instead, the live viewer splits <code>HumanFish - Stockfish</code>
+        into <strong>Board Practicality</strong> (equalized Elos) plus an order-invariant 2-ordering Shapley split
+        between <strong>Rating Gap</strong> and <strong>Clock Pressure</strong>, paired with clock-calibrated arrows.
+        (This is model attribution, not ground-truth causation.) In <em>Carlsen vs. Niemann (81...Ba3, blitz with 34s
+        left)</em>, Stockfish says <code>50.7%</code> while HumanFish says <code>80.1%</code> (<code>+22.4</code> board,
+        <code>+3.9</code> Elo, <code>+3.0</code> clock): Stockfish's lone drawing move <code>Kf8</code> shows as a
+        dashed <code>9%</code> green arrow (<code>0.9%</code> 1-ply intuition) surrounded by four thick red blunder
+        arrows (<code>Bd2, Bb2, Be3, Ba3</code>). Niemann played <code>Ba3</code> and lost.
+        <a href="/">See it live on the board →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. DOWNLOADS -->
+  <section class="band white" id="downloads">
+    <div class="container">
+      <h2>6. Downloads &amp; Run It Yourself</h2>
+      <p>
+        All training code, GCP Spot fleet scripts, trained model weights, raw audit JSONs, and enriched game traces are
+        right here. <strong>All of our code should be considered public domain</strong>—use, modify, or redistribute it
+        however you like (upstream engines and third-party weights retain their own licenses). The CPU bundle runs live
+        on any laptop with Stockfish 19 and <code>DSC-150M</code> (no GPU or Lc0 needed).
+      </p>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Artifact</th>
+              <th>What's Inside</th>
+              <th class="num">Size</th>
+              <th class="num">Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>humanfish-source.tar.gz</code></td>
+              <td>Full source: <code>src/</code> (live viewer, WCC tracker, predictor), <code>v2/</code> (64-shard GCP pipeline, training, controlled ablations, Nov 2026 holdout, explainer), <code>gcp/</code>, SVG pieces, <code>README.md</code>.</td>
+              <td class="num" id="sz-source">—</td>
+              <td class="num"><a class="dl-btn" href="/downloads/humanfish-source.tar.gz"><i data-lucide="download" width="13" height="13"></i>Source Code</a></td>
+            </tr>
+            <tr>
+              <td><code>humanfish_cpu_bundle.joblib</code></td>
+              <td>Ready-to-run CPU model (<strong>0.6468</strong> dev / <strong>0.6677</strong> Nov 2026; With Time &amp; Board Only). Runs locally with <code>DSC-150M</code> + Stockfish 19.</td>
+              <td class="num" id="sz-cpu">—</td>
+              <td class="num"><a class="dl-btn" href="/downloads/humanfish_cpu_bundle.joblib"><i data-lucide="download" width="13" height="13"></i>CPU Model</a></td>
+            </tr>
+            <tr>
+              <td><code>humanfish_move_policy.joblib</code></td>
+              <td>Pure-NumPy System 1 + System 2 move-arrow reranker (<strong>0.8910</strong> dev / <strong>0.8937</strong> Nov move NLL; <code>&lt;0.1 ms</code> CPU inference).</td>
+              <td class="num" id="sz-mp">—</td>
+              <td class="num"><a class="dl-btn" href="/downloads/humanfish_move_policy.joblib"><i data-lucide="download" width="13" height="13"></i>Move Policy</a></td>
+            </tr>
+            <tr>
+              <td><code>humanfish_full_ensemble.tar.gz</code></td>
+              <td>Full HumanFish Ensemble (<strong>0.6413</strong> dev / <strong>0.6615</strong> Nov 2026): LightGBM + PyTorch ResMLP + CatBoost (With Time &amp; Board Only) + calibrators.</td>
+              <td class="num" id="sz-full">—</td>
+              <td class="num"><a class="dl-btn" href="/downloads/humanfish_full_ensemble.tar.gz"><i data-lucide="download" width="13" height="13"></i>Full Ensemble</a></td>
+            </tr>
+            <tr>
+              <td><code>audit_report_dev.json</code></td>
+              <td>Dev-Test (<code>2026-09/10</code>, N = 18,445) controlled ablations, Game/Event/Player CIs, 20 subgroup slices, and 11-bin per-class calibration data.</td>
+              <td class="num" id="sz-audit-dev">—</td>
+              <td class="num"><a class="dl-btn secondary" href="/downloads/audit_report_dev.json"><i data-lucide="file-json" width="13" height="13"></i>Dev Audit JSON</a></td>
+            </tr>
+            <tr>
+              <td><code>move_policy_audit.json</code></td>
+              <td>Zero-truncation move-arrow audit on Dev-Test (<code>N=18,445</code>) &amp; Nov 2026 (<code>N=2,698</code>): NLL CIs, Arrow ECE, hidden only-moves by clock/depth, and tempting blunders.</td>
+              <td class="num" id="sz-mp-audit">—</td>
+              <td class="num"><a class="dl-btn secondary" href="/downloads/move_policy_audit.json"><i data-lucide="file-json" width="13" height="13"></i>Move Audit JSON</a></td>
+            </tr>
+            <tr>
+              <td><code>audit_extra.json</code></td>
+              <td><code>DSC-150M</code> train-vs-test stacking leakage audit, No-DSC mitigation test, exact time-control mix, and empirical validation of 83,677 board arrows &amp; only-move traps.</td>
+              <td class="num" id="sz-audit-extra">—</td>
+              <td class="num"><a class="dl-btn secondary" href="/downloads/audit_extra.json"><i data-lucide="file-json" width="13" height="13"></i>Extra Audit JSON</a></td>
+            </tr>
+            <tr>
+              <td><code>prospective_nov2026_report.json</code></td>
+              <td>Frozen November 2026 prospective holdout report (N = 2,698 / 450 games / 13 tournaments): scores, tournament/player CIs, phase slices, and per-class ECE.</td>
+              <td class="num" id="sz-audit-nov">—</td>
+              <td class="num"><a class="dl-btn secondary" href="/downloads/prospective_nov2026_report.json"><i data-lucide="file-json" width="13" height="13"></i>Nov 2026 JSON</a></td>
+            </tr>
+            <tr>
+              <td><code>humanfish_traces.json</code></td>
+              <td>All 11 enriched 2026 Super-GM game traces (including 6 Magnus Carlsen games) with waterfalls, eval-colored arrows, and SF/Lc0/Human lines.</td>
+              <td class="num" id="sz-traces">—</td>
+              <td class="num"><a class="dl-btn secondary" href="/downloads/humanfish_traces.json"><i data-lucide="file-json" width="13" height="13"></i>Game Traces</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Upstream Weights, Engines &amp; Data</h3>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Component</th><th>Role</th><th>Upstream Link</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ChessDS / DSC-150M</strong></td>
+              <td>GM-tuned Chessformer policy &amp; WDL prior (CC BY 4.0)</td>
+              <td><a href="https://huggingface.co/ChessDS/DSC-150M" target="_blank" rel="noopener">huggingface.co/ChessDS/DSC-150M</a> • <a href="https://github.com/ChessDS/chessds-dsc" target="_blank" rel="noopener">chessds-dsc</a></td>
+            </tr>
+            <tr>
+              <td><strong>Stockfish 19</strong></td>
+              <td>Multi-depth search, MultiPV=5, candidate evals &amp; 2-ply refutation</td>
+              <td><a href="https://github.com/official-stockfish/Stockfish/releases/tag/sf_19" target="_blank" rel="noopener">official-stockfish/Stockfish (sf_19)</a></td>
+            </tr>
+            <tr>
+              <td><strong>Leela Chess Zero (v0.32.1)</strong></td>
+              <td>Positional/fortress evaluation (<code>t3-512x15x16h-distill2</code>, 200n)</td>
+              <td><a href="https://github.com/LeelaChessZero/lc0" target="_blank" rel="noopener">LeelaChessZero/lc0</a> • <a href="https://storage.lczero.org/files/networks-contrib/big-transformers/t3-512x15x16h-distill2-swa-03477500.pb.gz" target="_blank" rel="noopener">BT4-distilled net</a></td>
+            </tr>
+            <tr>
+              <td><strong>Lichess Broadcast Database</strong></td>
+              <td>82 monthly OTB broadcast archives (2020–2026) + live match API</td>
+              <td><a href="https://database.lichess.org/broadcast/list.txt" target="_blank" rel="noopener">database.lichess.org/broadcast/list.txt</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2-Minute Local Quickstart</h3>
+      <pre><code># 1. Unpack source and place the CPU model bundle
+tar -xzf humanfish-source.tar.gz && cd humanfish
+mkdir -p artifacts bin/stockfish
+mv /path/to/humanfish_cpu_bundle.joblib /path/to/humanfish_move_policy.joblib artifacts/
+
+# 2. Install Python 3.12 dependencies (CPU-only PyTorch keeps install under 250 MB)
+python3 -m venv .venv && source .venv/bin/activate
+pip install --index-url https://download.pytorch.org/whl/cpu torch
+pip install python-chess lightgbm catboost scikit-learn scipy pandas pyarrow joblib fastapi uvicorn requests zstandard safetensors
+pip install --no-deps "git+https://github.com/ChessDS/chessds-dsc.git@v0.1.0"
+
+# 3. Grab Stockfish 19 binary
+curl -sL https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz | tar -xz -C bin/
+
+# 4. Launch the live viewer &amp; API (DSC-150M downloads automatically on first call)
+uvicorn webapp:app --app-dir src --host 0.0.0.0 --port 8842</code></pre>
+    </div>
+  </section>
+
+  <footer>
+    All of our code is public domain • HumanFish • Built with Stockfish 19, ChessDS DSC-150M, Leela Chess Zero, and Lichess Broadcasts • <a href="/">Return to Live World Championship Viewer</a>
+  </footer>
+
+  <script>
+    function fmtBytes(b) {
+      if (!b) return "—";
+      if (b >= 1e6) return (b / 1e6).toFixed(1) + " MB";
+      if (b >= 1e3) return Math.round(b / 1e3) + " KB";
+      return b + " B";
+    }
+
+    function fmtCI(ci) {
+      return `[${ci.ci_lo >= 0 ? "+" : ""}${ci.ci_lo.toFixed(4)}, ${ci.ci_hi >= 0 ? "+" : ""}${ci.ci_hi.toFixed(4)}]`;
+    }
+
+    function renderNov2026(nov) {
+      const svg = document.getElementById("chartNov2026");
+      const m = nov.metrics;
+      const rows = [
+        { k: "floor_elo_move_tc", lbl: "LGBM: Elo + Move + TC Floor", col: "#cbd5e1", txtCol: "#334155" },
+        { k: "raw_lc0", lbl: "Raw Leela Chess Zero (200n)", col: "#94a3b8" },
+        { k: "raw_dsc150m", lbl: "Raw DSC-150M WDL", col: "#b45309" },
+        { k: "lgbm_sf19_base_elo_board", lbl: "Same-Learner LGBM: SF19 + Elo + Board", col: "#475569", ref: true },
+        { k: "lgbm_sf19_clocks", lbl: "Same-Learner LGBM: SF19 + Clocks", col: "#3f6270" },
+        { k: "frozen_supergm_board_only", lbl: "Frozen HumanFish (Board Only)", col: "#2e7d52" },
+        { k: "lgbm_no_lc0_with_time", lbl: "HumanFish CPU (No Lc0, With Time)", col: "#1d8a4e" },
+        { k: "frozen_supergm_full", lbl: "HumanFish Full Ensemble (With Time)", col: "#14532d", bold: true }
+      ];
+      const W = 960, H = 285, ml = 278, mr = 195, mt = 14, mb = 32;
+      const cw = W - ml - mr;
+      const minV = 0.60, maxV = 0.98;
+      const xOf = v => ml + ((Math.min(maxV, Math.max(minV, v)) - minV) / (maxV - minV)) * cw;
+      const rh = (H - mt - mb) / rows.length;
+      const baseLL = m.lgbm_sf19_base_elo_board.logloss;
+
+      let out = "";
+      for (const tick of [0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]) {
+        const x = xOf(tick);
+        out += `<line x1="${x.toFixed(1)}" y1="${mt}" x2="${x.toFixed(1)}" y2="${H - mb}" stroke="#e2e6e1" stroke-dasharray="3,3" />`;
+        out += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#525d56">${tick.toFixed(2)}</text>`;
+      }
+      const xRef = xOf(baseLL);
+      out += `<line x1="${xRef.toFixed(1)}" y1="${mt}" x2="${xRef.toFixed(1)}" y2="${H - mb}" stroke="#b45309" stroke-width="1.3" stroke-dasharray="4,3" />`;
+
+      rows.forEach((r, i) => {
+        const val = m[r.k].logloss;
+        const y = mt + i * rh;
+        const bw = Math.max(4, xOf(val) - ml);
+        out += `<text x="${ml - 10}" y="${(y + rh * 0.64).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="${r.bold || r.ref ? 700 : 500}" fill="${r.bold ? '#14532d' : '#161a17'}">${r.lbl}</text>`;
+        out += `<rect x="${ml}" y="${(y + 4).toFixed(1)}" width="${bw.toFixed(1)}" height="${(rh - 9).toFixed(1)}" rx="3" fill="${r.col}" />`;
+        const d = val - baseLL;
+        const dStr = r.ref ? "same-learner base" : `${d >= 0 ? "+" : ""}${d.toFixed(4)}`;
+        out += `<text x="${(ml + bw + 8).toFixed(1)}" y="${(y + rh * 0.64).toFixed(1)}" font-size="11.5" font-weight="${r.bold ? 700 : 600}" fill="#161a17">${val.toFixed(4)} <tspan fill="${d < -0.005 ? '#15803d' : '#525d56'}" font-size="10.5">(${dStr})</tspan></text>`;
+      });
+      out += `<text x="${ml + cw / 2}" y="${H}" text-anchor="middle" font-size="10.5" fill="#525d56">WDL Log-Loss on November 2026 Prospective Holdout (Raw SF19 = 1.6041 off-scale)</text>`;
+      svg.innerHTML = out;
+
+      // Populate Nov 2026 slice table
+      const tb = document.querySelector("#novSliceTable tbody");
+      tb.innerHTML = "";
+      const keys = [
+        "All Positions", "Classical OTB", "Rapid + Blitz",
+        "Opening (Moves 7-15)", "Early Middlegame (16-25)", "Late Middlegame (26-40)", "Endgame (Moves 41+)",
+        "Unclear / Equal (|cp| <= 80)", "2600+ GM", "2700+ Super-GM", "Time Trouble (either)"
+      ];
+      for (const k of keys) {
+        const s = nov.slices[k];
+        if (!s) continue;
+        const tr = document.createElement("tr");
+        if (k === "All Positions") tr.className = "highlight";
+        tr.innerHTML = `
+          <td>${k}</td>
+          <td class="num">${s.n_pos.toLocaleString()}</td>
+          <td class="num">${s.n_games}g / ${s.n_tours}t</td>
+          <td class="num">${s.lgbm_sf_base.toFixed(4)}</td>
+          <td class="num">${s.supergm_full.toFixed(4)}</td>
+          <td class="num" style="color:${s.delta < 0 ? '#15803d' : '#b91c1c'};font-weight:700">${s.delta >= 0 ? "+" : ""}${s.delta.toFixed(4)}</td>
+          <td class="num">${fmtCI(s.tour_ci)}</td>
+        `;
+        tb.appendChild(tr);
+      }
+    }
+
+    function renderAblations(dev) {
+      const byKey = {};
+      dev.ablations.forEach(r => { byKey[r.key] = r; });
+
+      // Dual SVG: Left = Same-learner cumulative progression; Right = LOGO marginal cost with Event 95% CIs
+      const svg = document.getElementById("chartAblationDual");
+      const cumRows = [
+        { k: "lgbm_sf19_base_elo_board", lbl: "1. LGBM: SF19 Base + Elo + Board", col: "#64748b" },
+        { k: "cum_1_sf19_sharpness", lbl: "2. + SF19 Multi-Depth & MultiPV", col: "#52717d" },
+        { k: "cum_2_clocks", lbl: "3. + Causal Clocks (Zero DSC)", col: "#37736a" },
+        { k: "cum_3_dsc150m", lbl: "4. + DSC-150M GM Prior", col: "#247e56" },
+        { k: "cum_4_human_regret_2ply", lbl: "5. + Human Regret & 2-Ply", col: "#1b8048" },
+        { k: "cum_5_full_lgbm", lbl: "6. + Leela Lc0 (Full LGBM)", col: "#15803d" },
+        { k: "frozen_supergm_full", lbl: "7. + CatBoost & ResMLP Blend", col: "#14532d", bold: true }
+      ];
+
+      let out = `<text x="235" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="#161a17">Cumulative Same-Learner Ladder (Dev-Test LL)</text>`;
+      const lml = 200, lcw = 195, lmt = 34, lrh = 36;
+      const lxOf = v => lml + ((v - 0.630) / (0.675 - 0.630)) * lcw;
+      for (const tk of [0.63, 0.64, 0.65, 0.66, 0.67]) {
+        const x = lxOf(tk);
+        out += `<line x1="${x.toFixed(1)}" y1="${lmt}" x2="${x.toFixed(1)}" y2="${lmt + cumRows.length * lrh}" stroke="#e2e6e1" stroke-dasharray="3,3" />`;
+        out += `<text x="${x.toFixed(1)}" y="${lmt + cumRows.length * lrh + 15}" text-anchor="middle" font-size="10.5" fill="#525d56">${tk.toFixed(2)}</text>`;
+      }
+      cumRows.forEach((r, i) => {
+        const val = byKey[r.k].logloss;
+        const y = lmt + i * lrh;
+        const bw = Math.max(4, lxOf(val) - lml);
+        out += `<text x="${lml - 7}" y="${(y + 20).toFixed(1)}" text-anchor="end" font-size="11" font-weight="${r.bold ? 700 : 500}" fill="${r.bold ? '#14532d' : '#161a17'}">${r.lbl}</text>`;
+        out += `<rect x="${lml}" y="${(y + 7).toFixed(1)}" width="${bw.toFixed(1)}" height="19" rx="3" fill="${r.col}" />`;
+        out += `<text x="${(lml + bw + 5).toFixed(1)}" y="${(y + 20).toFixed(1)}" font-size="11" font-weight="700" fill="#161a17">${val.toFixed(4)}</text>`;
+      });
+
+      // Right panel: LOGO marginal cost (+worse when removed, plotted with Event-Clustered 95% CIs)
+      const logoRows = [
+        { k: "logo_effect_clocks", lbl: "Causal OTB Clocks", col: "#b91c1c" },
+        { k: "logo_effect_dsc150m", lbl: "All DSC-150M + Regret", col: "#15803d" },
+        { k: "logo_effect_lc0", lbl: "Leela Chess Zero (Lc0)", col: "#1d4ed8" },
+        { k: "logo_effect_all_sf_regret", lbl: "All Stockfish 19 + Regret", col: "#b45309" },
+        { k: "logo_effect_regret_2ply", lbl: "Human Regret & 2-Ply*", col: "#d97706" },
+        { k: "logo_effect_sf_sharpness", lbl: "SF Multi-Depth & MultiPV*", col: "#94a3b8" }
+      ];
+      const rx0 = 665, rcw = 215, rmt = 38, rrh = 40;
+      const rxOf = v => rx0 + ((v + 0.001) / 0.012) * rcw; // range -0.001 to +0.011
+      out += `<text x="760" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="#161a17">Leave-One-Group-Out Cost (Event 95% CI)</text>`;
+      for (const tk of [0, 0.003, 0.006, 0.009]) {
+        const x = rxOf(tk);
+        out += `<line x1="${x.toFixed(1)}" y1="${rmt}" x2="${x.toFixed(1)}" y2="${rmt + logoRows.length * rrh}" stroke="${tk === 0 ? '#64748b' : '#e2e6e1'}" stroke-dasharray="${tk === 0 ? '' : '3,3'}" />`;
+        out += `<text x="${x.toFixed(1)}" y="${rmt + logoRows.length * rrh + 15}" text-anchor="middle" font-size="10.5" fill="#525d56">+${tk.toFixed(3)}</text>`;
+      }
+      logoRows.forEach((r, i) => {
+        const ci = dev.clustered_cis[r.k].event_ci;
+        // Negate because delta = Full - LOGO (<0 means keeping group helps -> +cost when removed)
+        const cost = -ci.delta;
+        const lo = -ci.ci_hi;
+        const hi = -ci.ci_lo;
+        const y = rmt + i * rrh + 16;
+        const x0 = rxOf(0), xc = rxOf(cost), xl = rxOf(lo), xh = rxOf(hi);
+        out += `<text x="${rx0 - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#161a17">${r.lbl}</text>`;
+        if (cost > 0) {
+          out += `<rect x="${x0.toFixed(1)}" y="${(y - 7).toFixed(1)}" width="${Math.max(2, xc - x0).toFixed(1)}" height="14" rx="2" fill="${r.col}" opacity="0.28" />`;
+        }
+        out += `<line x1="${xl.toFixed(1)}" y1="${y.toFixed(1)}" x2="${xh.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${r.col}" stroke-width="2" />`;
+        out += `<circle cx="${xc.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${r.col}" />`;
+        out += `<text x="${(xh + 6).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="10.5" font-weight="700" fill="#161a17">+${cost.toFixed(4)}</text>`;
+      });
+      out += `<text x="760" y="${rmt + logoRows.length * rrh + 30}" text-anchor="middle" font-size="10" fill="#525d56">Log-loss penalty when group is dropped (*on top of all 3 engines)</text>`;
+      svg.innerHTML = out;
+
+      // Full ablation table
+      const tb = document.querySelector("#ablationTable tbody");
+      tb.innerHTML = "";
+      const baseLL = byKey.lgbm_sf19_base_elo_board.logloss;
+      const sections = [
+        { title: "Trivial & External Reference Baselines", keys: ["floor_class_prior", "raw_sf19", "raw_lc0", "logistic_sf19_elo_tc", "raw_dsc150m"] },
+        { title: "Same-Learner Controlled Floor & Cumulative Ladder (3-Seed LightGBM)", keys: ["floor_elo_move_tc", "lgbm_sf19_base_elo_board", "cum_1_sf19_sharpness", "cum_2_clocks", "cum_3_dsc150m", "cum_4_human_regret_2ply", "cum_5_full_lgbm"] },
+        { title: `Same-Learner Leave-One-Group-Out (Dropped From Full LGBM ${byKey.cum_5_full_lgbm.logloss.toFixed(4)})`, keys: ["logo_minus_clocks", "logo_minus_dsc150m", "logo_minus_lc0", "logo_minus_all_sf_regret", "logo_minus_regret_2ply", "logo_minus_sf_sharpness"] },
+        { title: "Frozen Multi-Family Blended Ensembles (LGBM + CatBoost + ResMLP)", keys: ["frozen_supergm_board_only", "frozen_supergm_full"] }
+      ];
+      for (const sec of sections) {
+        const sh = document.createElement("tr");
+        sh.className = "subhead";
+        sh.innerHTML = `<td colspan="7">${sec.title}</td>`;
+        tb.appendChild(sh);
+        for (const k of sec.keys) {
+          const r = byKey[k];
+          if (!r) continue;
+          const d = r.logloss - baseLL;
+          const tr = document.createElement("tr");
+          if (k === "frozen_supergm_full") tr.className = "highlight";
+          tr.innerHTML = `
+            <td>${r.label}</td>
+            <td class="num">${r.n_features}</td>
+            <td class="num">${r.logloss.toFixed(4)}</td>
+            <td class="num">${r.brier.toFixed(4)}</td>
+            <td class="num">${r.ece.toFixed(4)}</td>
+            <td class="num">${r.macro_class_ece.toFixed(4)}</td>
+            <td class="num" style="color:${d < -0.001 ? '#15803d' : (d > 0.005 ? '#525d56' : '#161a17')};font-weight:${k === 'frozen_supergm_full' || k === 'lgbm_sf19_base_elo_board' ? 700 : 500}">${k === 'lgbm_sf19_base_elo_board' ? '0.0000 (ref)' : (d >= 0 ? '+' : '') + d.toFixed(4)}</td>
+          `;
+          tb.appendChild(tr);
+        }
+      }
+
+      // Clustered CI table
+      const ctb = document.querySelector("#ciTable tbody");
+      ctb.innerHTML = "";
+      const ciKeys = [
+        "supergm_vs_elo_floor", "supergm_vs_lgbm_sf_base", "supergm_vs_lgbm_sf_clocks",
+        "supergm_vs_raw_dsc150m", "supergm_vs_board_only",
+        "logo_effect_clocks", "logo_effect_lc0", "logo_effect_dsc150m",
+        "logo_effect_all_sf_regret", "logo_effect_regret_2ply", "logo_effect_sf_sharpness"
+      ];
+      for (const k of ciKeys) {
+        const c = dev.clustered_cis[k];
+        if (!c) continue;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${c.label}</td>
+          <td class="num" style="font-weight:700;color:${c.event_ci.delta < 0 ? '#15803d' : '#b91c1c'}">${c.event_ci.delta >= 0 ? "+" : ""}${c.event_ci.delta.toFixed(4)}</td>
+          <td class="num">${fmtCI(c.game_ci)}</td>
+          <td class="num" style="font-weight:600">${fmtCI(c.event_ci)}</td>
+          <td class="num">${fmtCI(c.player_ci)}</td>
+          <td class="num">${c.event_ci.p_a_better >= 0.9999 ? "&lt; 0.0005" : (1.0 - c.event_ci.p_a_better).toFixed(4)}</td>
+        `;
+        ctb.appendChild(tr);
+      }
+    }
+
+    function renderForestAndSlices(dev) {
+      const order = [
+        "All Positions",
+        "Classical OTB", "Rapid + Blitz",
+        "Opening (Moves 7-15)", "Early Middlegame (16-25)", "Late Middlegame (26-40)", "Endgame (Moves 41+)",
+        "Full Board (phase >= 18)", "Reduced Middlegame (8-17)", "Endgame Material (phase <= 7)",
+        "Unclear / Equal (|cp| <= 80)", "Pressuring (80 < |cp| <= 200)", "Decided (|cp| > 200)",
+        "2400-2599 (min Elo < 2600)", "2600+ GM", "2700+ Super-GM",
+        "Time Trouble (either)", "Normal Clocks",
+        "Sharp / High Regret", "Lc0 vs SF Split (>= 8%)"
+      ];
+
+      const svg = document.getElementById("chartForest");
+      const W = 960, H = 470, ml = 245, mr = 190, mt = 24, mb = 32;
+      const cw = W - ml - mr;
+      const minV = -0.075, maxV = 0.020;
+      const xOf = v => ml + ((Math.min(maxV, Math.max(minV, v)) - minV) / (maxV - minV)) * cw;
+      const rh = (H - mt - mb) / order.length;
+
+      let out = "";
+      for (const tk of [-0.06, -0.04, -0.02, 0.0, 0.02]) {
+        const x = xOf(tk);
+        out += `<line x1="${x.toFixed(1)}" y1="${mt}" x2="${x.toFixed(1)}" y2="${H - mb}" stroke="${tk === 0 ? '#b91c1c' : '#e2e6e1'}" stroke-width="${tk === 0 ? 1.4 : 1}" stroke-dasharray="${tk === 0 ? '4,3' : '3,3'}" />`;
+        out += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="10.5" fill="${tk === 0 ? '#991b1b' : '#525d56'}">${tk === 0 ? '0.00 (no gain)' : tk.toFixed(2)}</text>`;
+      }
+
+      const tb = document.querySelector("#sliceTable tbody");
+      tb.innerHTML = "";
+
+      order.forEach((k, i) => {
+        const s = dev.slices[k];
+        if (!s) return;
+        const ci = s.event_ci_vs_lgbm_sf;
+        const y = mt + i * rh + rh / 2;
+        const xc = xOf(ci.delta), xl = xOf(ci.ci_lo), xh = xOf(ci.ci_hi);
+        const sig = ci.ci_hi < 0;
+        const col = sig ? "#15803d" : "#b45309";
+        out += `<text x="${ml - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="${k === 'All Positions' || k === '2700+ Super-GM' ? 700 : 500}" fill="#161a17">${k}</text>`;
+        out += `<line x1="${xl.toFixed(1)}" y1="${y.toFixed(1)}" x2="${xh.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="2" />`;
+        out += `<circle cx="${xc.toFixed(1)}" cy="${y.toFixed(1)}" r="${k === 'All Positions' ? 4.5 : 3.6}" fill="${col}" />`;
+        out += `<text x="${W - mr + 8}" y="${(y + 4).toFixed(1)}" font-size="10.5" font-weight="600" fill="${col}">${ci.delta.toFixed(4)} <tspan fill="#525d56" font-weight="400">(${s.n_games}g/${s.n_events}ev)</tspan></text>`;
+
+        const tr = document.createElement("tr");
+        if (k === "All Positions") tr.className = "highlight";
+        tr.innerHTML = `
+          <td>${k}</td>
+          <td class="num">${s.n_pos.toLocaleString()} (${s.n_games}g / ${s.n_events}ev)</td>
+          <td class="num">${s.elo_floor.toFixed(4)}</td>
+          <td class="num">${s.lgbm_sf_base.toFixed(4)}</td>
+          <td class="num">${s.supergm_full.toFixed(4)}</td>
+          <td class="num" style="font-weight:700;color:${col}">${ci.delta >= 0 ? "+" : ""}${ci.delta.toFixed(4)}</td>
+          <td class="num">${fmtCI(ci)}</td>
+        `;
+        tb.appendChild(tr);
+      });
+      svg.innerHTML = out;
+    }
+
+    function renderPerClassCalibration(dev) {
+      const svg = document.getElementById("chartPerClassCal");
+      const co = dev.calibration_overall;
+      const panels = [
+        { key: "white_win", title: "P(White Win)", col: "#15803d", ox: 0 },
+        { key: "draw", title: "P(Draw)", col: "#b45309", ox: 310 },
+        { key: "black_win", title: "P(Black Win)", col: "#1e293b", ox: 620 }
+      ];
+      let out = "";
+      for (const pn of panels) {
+        const c = co.classes[pn.key];
+        const x0 = pn.ox + 44, y0 = 38, pw = 240, ph = 215;
+        const xOf = v => x0 + v * pw;
+        const yOf = v => y0 + (1 - v) * ph;
+        out += `<text x="${x0 + pw / 2}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#161a17">${pn.title}</text>`;
+        out += `<text x="${x0 + pw / 2}" y="31" text-anchor="middle" font-size="10.5" fill="#525d56">ECE ${c.ece.toFixed(4)} • Tail ECE ${c.tail_ece.toFixed(4)}</text>`;
+        out += `<rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" fill="#ffffff" stroke="#d8ddd6" />`;
+        // Shade tail zones (<15% and >=85%)
+        out += `<rect x="${x0}" y="${y0}" width="${(0.15 * pw).toFixed(1)}" height="${ph}" fill="#fef3c7" opacity="0.32" />`;
+        out += `<rect x="${xOf(0.85).toFixed(1)}" y="${y0}" width="${(0.15 * pw).toFixed(1)}" height="${ph}" fill="#fef3c7" opacity="0.32" />`;
+
+        for (const t of [0, 0.25, 0.5, 0.75, 1.0]) {
+          const x = xOf(t), y = yOf(t);
+          out += `<line x1="${x.toFixed(1)}" y1="${y0}" x2="${x.toFixed(1)}" y2="${y0 + ph}" stroke="#edf0ec" />`;
+          out += `<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x0 + pw}" y2="${y.toFixed(1)}" stroke="#edf0ec" />`;
+          out += `<text x="${x.toFixed(1)}" y="${y0 + ph + 15}" text-anchor="middle" font-size="10" fill="#525d56">${Math.round(t * 100)}%</text>`;
+          if (pn.ox === 0) {
+            out += `<text x="${x0 - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#525d56">${Math.round(t * 100)}%</text>`;
+          }
+        }
+        out += `<line x1="${xOf(0)}" y1="${yOf(0)}" x2="${xOf(1)}" y2="${yOf(1)}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3" />`;
+        const bins = c.bins.filter(b => b.n >= 10);
+        const pts = bins.map(b => `${xOf(b.pred).toFixed(1)},${yOf(b.actual).toFixed(1)}`).join(" ");
+        out += `<polyline fill="none" stroke="${pn.col}" stroke-width="2.2" points="${pts}" />`;
+        for (const b of bins) {
+          const rad = Math.max(3, Math.min(7.5, Math.sqrt(b.n) / 11));
+          out += `<circle cx="${xOf(b.pred).toFixed(1)}" cy="${yOf(b.actual).toFixed(1)}" r="${rad.toFixed(1)}" fill="${pn.col}" stroke="#ffffff" stroke-width="1.2" />`;
+        }
+        out += `<text x="${x0 + pw / 2}" y="${y0 + ph + 33}" text-anchor="middle" font-size="10.5" fill="#525d56">Predicted (shaded = &lt;15% / ≥85% tails)</text>`;
+      }
+      svg.innerHTML = out;
+
+      // Populate subgroup per-class calibration table
+      const tb = document.querySelector("#calSubTable tbody");
+      tb.innerHTML = "";
+      for (const [sn, r] of Object.entries(dev.calibration_subgroups || {})) {
+        const tr = document.createElement("tr");
+        if (sn === "All Positions") tr.className = "highlight";
+        tr.innerHTML = `
+          <td>${sn}</td>
+          <td class="num">${r.n.toLocaleString()}</td>
+          <td class="num">${r.exp_ece_10.toFixed(4)}</td>
+          <td class="num" style="font-weight:700">${r.macro_class_ece.toFixed(4)}</td>
+          <td class="num">${r.white_ece.toFixed(4)} <span style="color:var(--muted)">(${r.white_tail_ece.toFixed(4)})</span></td>
+          <td class="num">${r.draw_ece.toFixed(4)} <span style="color:var(--muted)">(${r.draw_tail_ece.toFixed(4)})</span></td>
+          <td class="num">${r.black_ece.toFixed(4)} <span style="color:var(--muted)">(${r.black_tail_ece.toFixed(4)})</span></td>
+        `;
+        tb.appendChild(tr);
+      }
+    }
+
+    function renderMoveCalibration(mp) {
+      const tb = document.querySelector("#moveCalTable tbody");
+      if (!tb || !mp || !mp.dev_test) return;
+      tb.innerHTML = "";
+      const ds = mp.dev_test.conditional_sf_best || {};
+      const ns = (mp.prospective_nov2026 && mp.prospective_nov2026.conditional_sf_best) || {};
+      const order = [
+        "All SF-Best Positions",
+        "Obvious Only-Moves (raw p >= 70%)",
+        "Moderate Only-Moves (30% <= raw p < 70%)",
+        "Hidden Only-Moves (raw p < 30%)",
+        "Hidden Only — Classical",
+        "Hidden Only — Rapid + Blitz",
+        "Hidden Only — Plenty of Time (>10m)",
+        "Hidden Only — Time Trouble",
+        "Hidden Only — Visible at d12",
+        "Hidden Only — Deeper than d12",
+        "Hidden Only — Outside DSC Top-5"
+      ];
+      for (const k of order) {
+        const d = ds[k];
+        if (!d || !d.n) continue;
+        const n = ns[k];
+        const tr = document.createElement("tr");
+        if (k === "Hidden Only-Moves (raw p < 30%)") tr.className = "highlight";
+        const novStr = (n && n.n)
+          ? `${(n.raw_dsc_pred*100).toFixed(1)}% → <strong>${(n.cal_policy_pred*100).toFixed(1)}%</strong> vs ${(n.actual_find_rate*100).toFixed(1)}% <span style="color:var(--muted)">(N=${n.n})</span>`
+          : "—";
+        tr.innerHTML = `
+          <td>${k}</td>
+          <td class="num">${d.n.toLocaleString()}</td>
+          <td class="num" style="color:var(--muted)">${(d.raw_dsc_pred*100).toFixed(1)}%</td>
+          <td class="num" style="font-weight:700;color:#15803d">${(d.cal_policy_pred*100).toFixed(1)}%</td>
+          <td class="num" style="font-weight:600">${(d.actual_find_rate*100).toFixed(1)}%</td>
+          <td class="num">${novStr}</td>
+        `;
+        tb.appendChild(tr);
+      }
+      const db = mp.dev_test.tempting_blunder_arrows;
+      const nb = mp.prospective_nov2026 && mp.prospective_nov2026.tempting_blunder_arrows;
+      if (db && db.n_arrows) {
+        const tr = document.createElement("tr");
+        const novB = (nb && nb.n_arrows)
+          ? `${(nb.raw_dsc_pred*100).toFixed(1)}% → <strong>${(nb.cal_policy_pred*100).toFixed(1)}%</strong> vs ${(nb.actual_play_rate*100).toFixed(1)}% <span style="color:var(--muted)">(N=${nb.n_arrows})</span>`
+          : "—";
+        tr.innerHTML = `
+          <td>Tempting Blunder Arrows (drop ≥ 5pp, raw p ≥ 10%)</td>
+          <td class="num">${db.n_arrows.toLocaleString()}</td>
+          <td class="num" style="color:var(--muted)">${(db.raw_dsc_pred*100).toFixed(1)}%</td>
+          <td class="num" style="font-weight:700;color:#15803d">${(db.cal_policy_pred*100).toFixed(1)}%</td>
+          <td class="num" style="font-weight:600">${(db.actual_play_rate*100).toFixed(1)}%</td>
+          <td class="num">${novB}</td>
+        `;
+        tb.appendChild(tr);
+      }
+    }
+
+    const EXAMPLE_POSITIONS = [
+      {
+        tag: "1. Hidden Only-Move Trap",
+        tagClass: "red",
+        title: "Carlsen (2823) vs. Niemann (2725)",
+        sub: "Move 81... (Black to move) • Clocks 0:44 vs 0:34",
+        fen: "8/5kp1/1N5p/5K1P/5PP1/8/8/2b5 b - - 28 81",
+        sfExp: 0.507, sfCp: "+0.2", sfWdl: [2, 98, 0],
+        humExp: 0.801, humWdl: [63, 34, 3],
+        arrows: [
+          { uci: "c1d2", pct: 28, grade: "blunder" },
+          { uci: "c1b2", pct: 20, grade: "blunder" },
+          { uci: "c1e3", pct: 10, grade: "blunder" },
+          { uci: "f7f8", pct: 9, grade: "best", dashed: true },
+          { uci: "c1a3", pct: 8, grade: "blunder" }
+        ],
+        body: "Stockfish calls this a dead draw (51%) because the quiet king retreat <strong>Kf8</strong> holds. Humans find Kf8 only <strong>9%</strong> of the time here, while four natural bishop moves lose on the spot (-49 pp).",
+        result: "Played 81...Ba3 (blunder) • 1-0",
+        href: "/?white=Carlsen&black=Niemann&ply=161"
+      },
+      {
+        tag: "2. Clock Squeeze in a 0.00 Draw",
+        tagClass: "amber",
+        title: "Carlsen (2841) vs. Praggnanandhaa (2735)",
+        sub: "Move 41... (Classical) • Clocks 0:20 vs 2:54",
+        fen: "8/2Q2bk1/1p5p/3p3p/7P/4q1P1/P1B3K1/8 b - - 0 41",
+        sfExp: 0.500, sfCp: "0.0", sfWdl: [0, 99, 0],
+        humExp: 0.336, humWdl: [2, 64, 34],
+        arrows: [
+          { uci: "e3e2", pct: 73, grade: "best" },
+          { uci: "d5d4", pct: 19, grade: "best" },
+          { uci: "b6b5", pct: 3, grade: "best" }
+        ],
+        body: "Objectively it is <strong>0.00</strong>, so a normal eval bar looks completely flat. With White down to <strong>20 seconds</strong> against Black's 2:54 and checks flying (<strong>Qe2+</strong>, <strong>d4</strong>), White has just 2% win odds while Black wins 34%.",
+        result: "Carlsen cracked on time • 0-1",
+        href: "/?white=Carlsen&black=Praggnanandhaa&ply=81"
+      },
+      {
+        tag: "3. Engine Overconfidence Flipped",
+        tagClass: "",
+        title: "Firouzja (2757) vs. Carlsen (2823)",
+        sub: "Move 31 (White to move) • Clocks 2:50 vs 3:30",
+        fen: "5rk1/2p1rqp1/1p6/pN2p3/Pn2Pnp1/2Q3B1/1P1R1PPP/3R2K1 w - - 2 31",
+        sfExp: 0.828, sfCp: "+1.1", sfWdl: [66, 34, 0],
+        humExp: 0.495, humWdl: [30, 39, 31],
+        arrows: [
+          { uci: "g3h4", pct: 43, grade: "best" },
+          { uci: "b2b3", pct: 20, grade: "blunder" },
+          { uci: "c3e3", pct: 12, grade: "blunder" },
+          { uci: "g1h1", pct: 10, grade: "blunder" }
+        ],
+        body: "Stockfish gives White <strong>83%</strong> and Black <strong>0%</strong> to win. HumanFish flips it to a <strong>30 / 39 / 31</strong> knife-fight—three natural White moves (<strong>b3</strong>, <strong>Qe3</strong>, <strong>Kh1</strong>) all throw away over 33 points immediately.",
+        result: "Played 31.Bh4, lost control • 0-1",
+        href: "/?white=Firouzja&black=Carlsen&ply=60"
+      }
+    ];
+
+    const PIECE_CODE = {
+      P: "wP", N: "wN", B: "wB", R: "wR", Q: "wQ", K: "wK",
+      p: "bP", n: "bN", b: "bB", r: "bR", q: "bQ", k: "bK"
+    };
+
+    function sqCenter(sq) {
+      const f = sq.charCodeAt(0) - 97; // 0..7
+      const r = 8 - parseInt(sq[1], 10); // 0..7 top-down
+      return [(f + 0.5) * 100, (r + 0.5) * 100];
+    }
+
+    function renderMiniBoardSVG(arrows) {
+      let defs = `<defs>
+        <marker id="ma-best" markerWidth="4.2" markerHeight="4.2" refX="2.8" refY="2.1" orient="auto"><polygon points="0 0, 4.2 2.1, 0 4.2" fill="#15803d"/></marker>
+        <marker id="ma-blunder" markerWidth="4.2" markerHeight="4.2" refX="2.8" refY="2.1" orient="auto"><polygon points="0 0, 4.2 2.1, 0 4.2" fill="#dc2626"/></marker>
+      </defs>`;
+      let shapes = "";
+      let badges = "";
+      // Draw smallest arrows first so thick arrows sit cleanly on top
+      const sorted = [...arrows].sort((a, b) => a.pct - b.pct);
+      for (const a of sorted) {
+        const [x1, y1] = sqCenter(a.uci.slice(0, 2));
+        const [x2, y2] = sqCenter(a.uci.slice(2, 4));
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        const sx = x1 + ux * 16, sy = y1 + uy * 16;
+        const ex = x2 - ux * 26, ey = y2 - uy * 26;
+        const col = a.grade === "best" ? "#15803d" : "#dc2626";
+        const w = Math.max(8, Math.min(20, 7 + a.pct * 0.24));
+        const dash = a.dashed ? `stroke-dasharray="14,9"` : "";
+        shapes += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" opacity="0.86" ${dash} marker-end="url(#ma-${a.grade})" />`;
+        // Position badge at 58% along shaft (nudged if near end)
+        const bx = x1 + dx * 0.56;
+        const by = y1 + dy * 0.56;
+        const lbl = `${a.pct}%`;
+        const bw = lbl.length >= 3 ? 64 : 52;
+        badges += `<rect x="${(bx - bw / 2).toFixed(1)}" y="${(by - 17).toFixed(1)}" width="${bw}" height="32" rx="8" fill="#ffffff" stroke="${col}" stroke-width="4" opacity="0.96" />`;
+        badges += `<text x="${bx.toFixed(1)}" y="${(by + 7).toFixed(1)}" text-anchor="middle" font-size="22" font-weight="800" font-family="ui-monospace,monospace" fill="${col}">${lbl}</text>`;
+      }
+      return `<svg class="mini-arrows" viewBox="0 0 800 800">${defs}${shapes}${badges}</svg>`;
+    }
+
+    function renderExamples() {
+      const grid = document.getElementById("exampleGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (const ex of EXAMPLE_POSITIONS) {
+        const rows = ex.fen.split(" ")[0].split("/");
+        let sqHtml = "";
+        for (let r = 0; r < 8; r++) {
+          let f = 0;
+          for (const ch of rows[r]) {
+            if (ch >= "1" && ch <= "8") {
+              const cnt = parseInt(ch, 10);
+              for (let k = 0; k < cnt; k++) {
+                const isLight = (r + f) % 2 === 0;
+                sqHtml += `<div class="mini-sq ${isLight ? "light" : "dark"}"></div>`;
+                f++;
+              }
+            } else {
+              const isLight = (r + f) % 2 === 0;
+              const pc = PIECE_CODE[ch];
+              sqHtml += `<div class="mini-sq ${isLight ? "light" : "dark"}"><img src="/pieces/${pc}.svg" alt="${pc}" /></div>`;
+              f++;
+            }
+          }
+        }
+        const sfW = Math.round(ex.sfExp * 100);
+        const [hw, hd, hb] = ex.humWdl;
+        const [sw, sd, sb] = ex.sfWdl;
+        const card = document.createElement("div");
+        card.className = "ex-card";
+        card.innerHTML = `
+          <div>
+            <div class="ex-tag ${ex.tagClass}">${ex.tag}</div>
+            <div class="ex-head">${ex.title}</div>
+            <div class="ex-sub">${ex.sub}</div>
+          </div>
+          <div class="ex-visual">
+            <div class="mini-board-wrap">
+              <div class="mini-board">${sqHtml}</div>
+              ${renderMiniBoardSVG(ex.arrows)}
+            </div>
+            <div class="mini-bars">
+              <div class="mini-bar-col">
+                <span class="mini-bar-lbl">SF19</span>
+                <div class="mini-bar-track">
+                  <div style="height:${100 - sfW}%;background:#262b28"></div>
+                  <div style="height:${sfW}%;background:#f8f9f7"></div>
+                </div>
+                <span class="mini-bar-val">${ex.sfCp}</span>
+              </div>
+              <div class="mini-bar-col">
+                <span class="mini-bar-lbl">HF</span>
+                <div class="mini-bar-track">
+                  <div style="height:${hb}%;background:#262b28"></div>
+                  <div style="height:${hd}%;background:#9ca39f"></div>
+                  <div style="height:${hw}%;background:#f8f9f7"></div>
+                </div>
+                <span class="mini-bar-val hum">${Math.round(ex.humExp * 100)}%</span>
+              </div>
+            </div>
+          </div>
+          <div class="ex-wdl">
+            <span>SF: ${sw}/${sd}/${sb}</span>
+            <span style="font-weight:700;color:#14532d">HumanFish: ${hw}/${hd}/${hb}</span>
+          </div>
+          <p class="ex-body">${ex.body}</p>
+          <div class="ex-foot">
+            <span class="ex-res">${ex.result}</span>
+            <a class="ex-link" href="${ex.href}">Inspect board →</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    async function init() {
+      lucide.createIcons();
+      renderExamples();
+      try {
+        const [devRes, novRes, mpRes, dlRes] = await Promise.all([
+          fetch("/api/audit-dev"),
+          fetch("/api/audit-nov"),
+          fetch("/api/move-audit"),
+          fetch("/api/downloads")
+        ]);
+        const dev = await devRes.json();
+        const nov = await novRes.json();
+        const mp = await mpRes.json();
+        const dls = await dlRes.json();
+        if (nov && nov.metrics) renderNov2026(nov);
+        if (dev && dev.ablations) {
+          renderAblations(dev);
+          renderForestAndSlices(dev);
+          renderPerClassCalibration(dev);
+        }
+        if (mp && mp.dev_test) renderMoveCalibration(mp);
+        if (dls) {
+          document.getElementById("sz-source").textContent = fmtBytes(dls["humanfish-source.tar.gz"]);
+          document.getElementById("sz-cpu").textContent = fmtBytes(dls["humanfish_cpu_bundle.joblib"]);
+          const mpEl = document.getElementById("sz-mp");
+          if (mpEl) mpEl.textContent = fmtBytes(dls["humanfish_move_policy.joblib"]);
+          document.getElementById("sz-full").textContent = fmtBytes(dls["humanfish_full_ensemble.tar.gz"]);
+          document.getElementById("sz-audit-dev").textContent = fmtBytes(dls["audit_report_dev.json"]);
+          const mpaEl = document.getElementById("sz-mp-audit");
+          if (mpaEl) mpaEl.textContent = fmtBytes(dls["move_policy_audit.json"]);
+          const exEl = document.getElementById("sz-audit-extra");
+          if (exEl) exEl.textContent = fmtBytes(dls["audit_extra.json"]);
+          document.getElementById("sz-audit-nov").textContent = fmtBytes(dls["prospective_nov2026_report.json"]);
+          document.getElementById("sz-traces").textContent = fmtBytes(dls["humanfish_traces.json"]);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HumanFish — Live Human Chess Eval Bar</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #f3f4f2;
+      --surface: #ffffff;
+      --surface-alt: #f8f9f7;
+      --border: #d8ddd6;
+      --ink: #161a17;
+      --muted: #5a655e;
+      --sq-light: #f0d9b5;
+      --sq-dark: #b58863;
+      --coord-light: #946f51;
+      --coord-dark: #f0d9b5;
+      --board-frame: #3a2b20;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --bar-white: #fcfcfb;
+      --bar-draw: #9ea6a1;
+      --bar-black: #1e2320;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; color: var(--ink); }
+    .brand span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .method-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+    .method-link:hover { background: #eaede9; }
+    .live-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: #fef2f2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .live-pill.show { display: inline-flex; }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #dc2626;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+    button.live-jump-btn {
+      display: none;
+      padding: 4px 9px;
+      border: 1px solid #dc2626;
+      background: #dc2626;
+      color: #ffffff;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    button.live-jump-btn.show { display: inline-flex; }
+    button.live-jump-btn:hover { background: #b91c1c; }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .segmented {
+      display: inline-flex;
+      background: #eaede9;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    select {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      max-width: 390px;
+    }
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 22px 32px;
+      display: grid;
+      grid-template-columns: auto minmax(370px, 470px);
+      gap: 22px;
+      align-items: start;
+      justify-content: center;
+    }
+    @media (max-width: 1060px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .stage {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .bars {
+      display: flex;
+      gap: 8px;
+      padding-top: 44px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 56px;
+    }
+    .bar-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .bar-track {
+      width: 38px;
+      height: 520px;
+      border: 1px solid #2b2622;
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bar-black);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .bar-track::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(217, 119, 6, 0.55);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .seg {
+      width: 100%;
+      transition: height 200ms cubic-bezier(0.25, 0.8, 0.25, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      overflow: hidden;
+      user-select: none;
+    }
+    .seg-black { background: var(--bar-black); color: #f1f3f1; }
+    .seg-draw { background: var(--bar-draw); color: #161a17; border-top: 1px solid rgba(0,0,0,0.12); border-bottom: 1px solid rgba(0,0,0,0.12); }
+    .seg-white { background: var(--bar-white); color: #161a17; }
+    .bar-readout {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-height: 18px;
+    }
+    .board-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 528px;
+      max-width: calc(100vw - 140px);
+    }
+    .player-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .player-id { display: flex; align-items: center; gap: 8px; }
+    .color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      border: 1px solid #555;
+      flex-shrink: 0;
+    }
+    .color-dot.w { background: #ffffff; }
+    .color-dot.b { background: #222523; }
+    .player-name { font-weight: 600; }
+    .player-elo { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .clock-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 4px;
+      background: #eaede9;
+      color: var(--ink);
+      min-width: 82px;
+      text-align: right;
+      transition: opacity 150ms ease;
+    }
+    .clock-pill.low { background: var(--red-soft); color: var(--red); }
+    .clock-pill.active { outline: 2px solid var(--green); }
+    .clock-pill.muted-clock { opacity: 0.4; outline: none; }
+
+    .board-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 4px solid var(--board-frame);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(28, 22, 16, 0.16);
+      background: var(--sq-dark);
+    }
+    .board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      user-select: none;
+    }
+    .sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sq.light { background: var(--sq-light); }
+    .sq.dark { background: var(--sq-dark); }
+    .sq.last-move::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(205, 210, 106, 0.56);
+      pointer-events: none;
+    }
+    .sq.preview-move::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(56, 189, 248, 0.45);
+      pointer-events: none;
+    }
+    .sq.in-check {
+      background-image: radial-gradient(circle, rgba(220, 38, 38, 0.85) 0%, rgba(220, 38, 38, 0.35) 55%, transparent 78%);
+    }
+    .piece-img {
+      width: 88%;
+      height: 88%;
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.24));
+    }
+    .coord-f {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .coord-r {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .sq.light .coord-f, .sq.light .coord-r { color: var(--coord-light); }
+    .sq.dark .coord-f, .sq.dark .coord-r { color: var(--coord-dark); }
+
+    .arrow-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .preview-banner {
+      display: none;
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: rgba(22, 26, 23, 0.92);
+      color: #ffffff;
+      padding: 5px 11px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .preview-banner.show { display: flex; }
+    .preview-banner button {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .preview-banner button:hover { background: rgba(255,255,255,0.22); }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+    .btn-group { display: flex; gap: 4px; align-items: center; }
+    button.icon-btn {
+      width: 31px;
+      height: 29px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+    button.icon-btn:hover { background: #eaede9; }
+    button.icon-btn.on { background: #e8f5ec; border-color: #15803d; color: #15803d; }
+    button.div-btn {
+      padding: 4px 9px;
+      border: 1px solid #b45309;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    button.div-btn:hover { background: #fef3c7; }
+    button.action-btn {
+      padding: 4px 10px;
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: #ffffff;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    button.action-btn:hover { background: #166534; }
+    .move-indicator {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-section {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-section:last-child { border-bottom: none; }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .wdl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric-box {
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface-alt);
+    }
+    .metric-label { font-size: 11px; color: var(--muted); }
+    .metric-val { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .div-pill {
+      display: none;
+      margin-top: 8px;
+      padding: 5px 9px;
+      border-radius: 5px;
+      background: var(--amber-soft);
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .div-pill.show { display: block; }
+    .div-pill.opp { background: var(--red-soft); border-color: #ef4444; color: #991b1b; }
+
+    /* Waterfall breakdown */
+    .driver-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #eaede9;
+      color: var(--ink);
+      text-transform: none;
+    }
+    .driver-pill.warn { background: var(--amber-soft); color: #92400e; }
+    .driver-pill.crit { background: var(--red-soft); color: #991b1b; }
+    .driver-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+    .wf-table { display: flex; flex-direction: column; gap: 5px; }
+    .wf-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 62px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .wf-row.total {
+      padding-top: 5px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .wf-row.muted { opacity: 0.4; }
+    .wf-bar-wrap {
+      position: relative;
+      height: 10px;
+      background: #edf0ec;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .wf-zero {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #9aa39e;
+    }
+    .wf-fill {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      border-radius: 2px;
+    }
+    .wf-fill.pos { background: var(--green); left: 50%; }
+    .wf-fill.neg { background: #2c332f; right: 50%; }
+    .wf-fill.base { background: #7b867f; left: 0; }
+    .wf-val { text-align: right; font-weight: 600; }
+
+    /* Concrete Lines */
+    .line-list { display: flex; flex-direction: column; gap: 8px; }
+    .line-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 8px;
+      border: 1px solid #e4e8e2;
+      border-radius: 5px;
+      background: var(--surface-alt);
+    }
+    .line-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .line-cp {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .mv-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+    }
+    .mv-chip:hover, .mv-chip.active {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+    .mv-chip.trap { border-color: #dc2626; color: #991b1b; background: #fef2f2; }
+    .mv-chip.trap:hover, .mv-chip.trap.active { background: #dc2626; color: #ffffff; }
+
+    /* Candidate arrow table */
+    .cand-table { display: flex; flex-direction: column; gap: 4px; }
+    .cand-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 38px 48px 54px 48px;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .cand-row:hover { background: #eff2ed; }
+    .cand-move {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .grade-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .grade-dot.best { background: #16a34a; }
+    .grade-dot.inaccuracy { background: #d97706; }
+    .grade-dot.blunder { background: #dc2626; }
+    .cand-bar-bg { height: 7px; background: #e5e9e4; border-radius: 3px; overflow: hidden; }
+    .cand-bar-fill { height: 100%; border-radius: 3px; }
+    .cand-bar-fill.best { background: #16a34a; }
+    .cand-bar-fill.inaccuracy { background: #d97706; }
+    .cand-bar-fill.blunder { background: #dc2626; }
+    .drop-tag { font-size: 11px; font-weight: 700; text-align: right; }
+    .drop-tag.best { color: var(--green); }
+    .drop-tag.inaccuracy { color: var(--amber); }
+    .drop-tag.blunder { color: var(--red); }
+    .refute-btn {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 3px;
+      border: 1px solid #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+      cursor: pointer;
+      text-align: center;
+    }
+    .refute-btn:hover { background: #dc2626; color: #ffffff; }
+
+    .spark-wrap { width: 100%; height: 76px; cursor: pointer; }
+    .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); }
+    .swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .whatif-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .field input[type="range"] { width: 100%; accent-color: var(--green); }
+    .field.disabled { opacity: 0.4; pointer-events: none; }
+    .danger-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .danger-low { background: var(--green-soft); color: #166534; }
+    .danger-med { background: var(--amber-soft); color: #92400e; }
+    .danger-high { background: var(--red-soft); color: #991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>HumanFish</h1>
+      <button type="button" class="live-pill" id="liveBadge" title="Jump to live World Chess Championship game">
+        <span class="live-dot"></span><span id="liveBadgeText">LIVE • WCC 2026</span>
+      </button>
+      <span id="modelMeta">HumanFish (550k OTB • DSC-150M + Lc0 + SF19)</span>
+    </div>
+    <div class="header-controls">
+      <a class="method-link" href="/methodology"><i data-lucide="book-open" width="13" height="13"></i>Methodology &amp; Downloads</a>
+      <div class="segmented" role="group" aria-label="Time factor mode">
+        <button class="seg-btn active" id="modeWithClock" type="button">
+          <i data-lucide="clock" width="13" height="13"></i>With Time
+        </button>
+        <button class="seg-btn" id="modeNoClock" type="button">
+          <i data-lucide="grid-3x3" width="13" height="13"></i>Board Only
+        </button>
+      </div>
+      <select id="gameSelect"></select>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="bars">
+        <div class="bar-col">
+          <div class="bar-title">SF 19</div>
+          <div class="bar-track">
+            <div class="seg seg-black" id="sfTop" style="height:50%"></div>
+            <div class="seg seg-white" id="sfBot" style="height:50%"></div>
+          </div>
+          <div class="bar-readout" id="sfCp">0.0</div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-title">HumanFish</div>
+          <div class="bar-track">
+            <div class="seg seg-black" id="hBlack" style="height:25%">25%</div>
+            <div class="seg seg-draw" id="hDraw" style="height:50%">50%</div>
+            <div class="seg seg-white" id="hWhite" style="height:25%">25%</div>
+          </div>
+          <div class="bar-readout" id="hExp">50%</div>
+        </div>
+      </div>
+
+      <div class="board-col">
+        <div class="player-strip" id="topPlayerStrip">
+          <div class="player-id">
+            <span class="color-dot b" id="topDot"></span>
+            <span class="player-name" id="topName">Black</span>
+            <span class="player-elo" id="topElo"></span>
+          </div>
+          <div class="clock-pill" id="topClock">90:00</div>
+        </div>
+
+        <div class="board-shell">
+          <div class="preview-banner" id="previewBanner">
+            <span id="previewText">Previewing line</span>
+            <button type="button" id="btnExitPreview">Back to game</button>
+          </div>
+          <div class="board" id="board"></div>
+          <svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800"></svg>
+        </div>
+
+        <div class="player-strip" id="botPlayerStrip">
+          <div class="player-id">
+            <span class="color-dot w" id="botDot"></span>
+            <span class="player-name" id="botName">White</span>
+            <span class="player-elo" id="botElo"></span>
+          </div>
+          <div class="clock-pill" id="botClock">90:00</div>
+        </div>
+
+        <div class="controls">
+          <div class="btn-group">
+            <button class="icon-btn" id="btnFirst" title="First move"><i data-lucide="skip-back" width="15" height="15"></i></button>
+            <button class="icon-btn" id="btnPrev" title="Previous move"><i data-lucide="chevron-left" width="15" height="15"></i></button>
+            <button class="icon-btn" id="btnPlay" title="Play / Pause"><i data-lucide="play" width="15" height="15"></i></button>
+            <button class="icon-btn" id="btnNext" title="Next move"><i data-lucide="chevron-right" width="15" height="15"></i></button>
+            <button class="icon-btn" id="btnLast" title="Last move"><i data-lucide="skip-forward" width="15" height="15"></i></button>
+            <button class="icon-btn on" id="btnArrows" title="Toggle candidate move arrows"><i data-lucide="move-up-right" width="15" height="15"></i></button>
+            <button class="icon-btn" id="btnFlip" title="Flip board"><i data-lucide="arrow-up-down" width="15" height="15"></i></button>
+          </div>
+          <button class="live-jump-btn" id="btnJumpLive" title="Return to latest live move">Live</button>
+          <button class="div-btn" id="btnMaxDiv" title="Jump to sharpest Stockfish vs HumanFish divergence"><i data-lucide="zap" width="12" height="12"></i>Max Divergence</button>
+          <div class="move-indicator" id="moveIndicator">Move 1</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-section">
+        <div class="sec-title">
+          <span id="wdlTitle">HumanFish W / D / L (With Time)</span>
+          <span class="danger-badge danger-low" id="dangerBadge">Calm</span>
+        </div>
+        <div class="wdl-grid">
+          <div class="metric-box">
+            <div class="metric-label">White Win</div>
+            <div class="metric-val" id="mWhite">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Draw</div>
+            <div class="metric-val" id="mDraw">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Black Win</div>
+            <div class="metric-val" id="mBlack">—</div>
+          </div>
+        </div>
+        <div class="div-pill" id="divPill"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="sec-title">
+          <span>Model Attribution (Shapley)</span>
+          <span class="driver-pill" id="driverPill">Aligned</span>
+        </div>
+        <div class="driver-note" id="driverNote">Model attribution from SF 19 to HumanFish (Shapley-averaged across Elo & clock orderings).</div>
+        <div class="wf-table" id="wfTable"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="sec-title">
+          <span>Lines on the Board</span>
+          <span style="font-size:10px;font-weight:500;text-transform:none">Hover or click move</span>
+        </div>
+        <div class="line-list" id="lineList"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="sec-title">
+          <span>GM Candidates &amp; Arrow Key</span>
+          <div class="legend">
+            <span><span class="swatch" style="background:#16a34a"></span>Best</span>
+            <span><span class="swatch" style="background:#d97706"></span>Inacc.</span>
+            <span><span class="swatch" style="background:#dc2626"></span>Blunder</span>
+          </div>
+        </div>
+        <div class="cand-table" id="candTable"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="sec-title">
+          <span>Game Trajectory</span>
+          <div class="legend">
+            <span><span class="swatch" style="background:#15803d"></span>HumanFish</span>
+            <span><span class="swatch" style="background:#8b9690"></span>SF 19</span>
+            <span><span class="swatch" style="background:#dc2626"></span>Opposite</span>
+          </div>
+        </div>
+        <svg class="spark-wrap" id="sparkline" viewBox="0 0 420 76" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="panel-section">
+        <div class="sec-title">
+          <span>Live What-If</span>
+          <button class="action-btn" id="btnRecalc"><i data-lucide="refresh-cw" width="12" height="12"></i>Recalculate</button>
+        </div>
+        <div class="whatif-grid">
+          <div class="field" id="fieldClkW">
+            <label><span>White Clock</span><span id="wiClkWVal">60m</span></label>
+            <input type="range" id="wiClkW" min="10" max="5400" step="10" value="3600" />
+          </div>
+          <div class="field" id="fieldClkB">
+            <label><span>Black Clock</span><span id="wiClkBVal">60m</span></label>
+            <input type="range" id="wiClkB" min="10" max="5400" step="10" value="3600" />
+          </div>
+          <div class="field">
+            <label><span>White Elo</span><span id="wiEloWVal">2750</span></label>
+            <input type="range" id="wiEloW" min="2400" max="2860" step="10" value="2750" />
+          </div>
+          <div class="field">
+            <label><span>Black Elo</span><span id="wiEloBVal">2750</span></label>
+            <input type="range" id="wiEloB" min="2400" max="2860" step="10" value="2750" />
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer style="max-width:1380px;margin:0 auto;padding:6px 20px 18px;font-size:11.5px;color:#626b65;text-align:center;">
+    All of our code is public domain • HumanFish • Built with Stockfish 19, ChessDS DSC-150M, Leela Chess Zero, and Lichess Broadcasts • <a href="/methodology" style="color:#15803d;text-decoration:none;font-weight:600;">Methodology &amp; Downloads</a>
+  </footer>
+
+  <script>
+    const PIECE_FILE = {
+      K: "wK", Q: "wQ", R: "wR", B: "wB", N: "wN", P: "wP",
+      k: "bK", q: "bQ", r: "bR", b: "bB", n: "bN", p: "bP"
+    };
+    const FILES = "abcdefgh";
+    const GRADE_COLOR = { best: "#16a34a", inaccuracy: "#d97706", blunder: "#dc2626" };
+
+    let traces = [];
+    let report = {};
+    let currentGame = 0;
+    let currentIdx = 0;
+    let useClocks = true;
+    let showArrows = true;
+    let flipped = false;
+    let hoveredArrowUci = null;
+    let liveOverrideFrame = null;
+    let lockedPreview = null; // {fen, moveUci, label}
+    let playTimer = null;
+    let hasLiveGame = false;
+    let liveAutoFollow = true;
+    let liveBaseFetchedAt = 0;
+
+    function fmtClock(sec) {
+      sec = Math.max(0, Math.round(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function fmtShortTime(sec) {
+      return sec >= 120 ? `${Math.round(sec / 60)}m` : `${Math.round(sec)}s`;
+    }
+
+    function fmtCp(cp) {
+      const v = (cp || 0) / 100.0;
+      return (v >= 0 ? "+" : "") + v.toFixed(1);
+    }
+
+    function getActiveHuman(frame) {
+      return (!useClocks && frame.human_no_clock) ? frame.human_no_clock : frame.human;
+    }
+
+    function getActiveFrame() {
+      const tr = traces[currentGame];
+      if (!tr) return null;
+      return liveOverrideFrame || tr.frames[currentIdx];
+    }
+
+    function updateHeaderMeta() {
+      const el = document.getElementById("modelMeta");
+      if (!report.test_metrics) return;
+      const sf = report.test_metrics["1_cal_sf_elo_tc"];
+      const active = useClocks
+        ? report.test_metrics["9_supergm_ensemble_with_time"]
+        : report.test_metrics["9b_supergm_ensemble_board_only"];
+      if (active && sf) {
+        const modeLbl = useClocks ? "With Time" : "Board Only";
+        el.textContent = `HumanFish (${modeLbl}) • Dev LL ${active.logloss.toFixed(4)} vs LGBM-SF19 0.6688 • Nov 2026: 0.6615`;
+      }
+    }
+
+    function setUseClocks(flag) {
+      useClocks = flag;
+      document.getElementById("modeWithClock").classList.toggle("active", useClocks);
+      document.getElementById("modeNoClock").classList.toggle("active", !useClocks);
+      document.getElementById("fieldClkW").classList.toggle("disabled", !useClocks);
+      document.getElementById("fieldClkB").classList.toggle("disabled", !useClocks);
+      document.getElementById("wdlTitle").textContent = useClocks
+        ? "HumanFish W / D / L (With Time)"
+        : "HumanFish W / D / L (Board Only)";
+      updateHeaderMeta();
+      const tr = traces[currentGame];
+      const f = getActiveFrame();
+      if (tr && f) {
+        renderEval(f, tr.meta);
+        renderSparkline(tr.frames);
+      }
+    }
+
+    function parseFenBoard(fen) {
+      const rows = fen.split(" ")[0].split("/");
+      const grid = [];
+      for (const r of rows) {
+        const line = [];
+        for (const ch of r) {
+          if (ch >= "1" && ch <= "8") {
+            for (let i = 0; i < Number(ch); i++) line.push(null);
+          } else {
+            line.push(ch);
+          }
+        }
+        grid.push(line);
+      }
+      return grid;
+    }
+
+    function sqCenter(sqName) {
+      const file = FILES.indexOf(sqName[0]);
+      const rank = Number(sqName[1]) - 1; // 0..7
+      const col = flipped ? 7 - file : file;
+      const row = flipped ? rank : 7 - rank;
+      return { x: col * 100 + 50, y: row * 100 + 50 };
+    }
+
+    function renderBoard(fen, highlightUci, isPreview = false) {
+      const boardEl = document.getElementById("board");
+      const grid = parseFenBoard(fen);
+      const fromSq = highlightUci ? highlightUci.slice(0, 2) : "";
+      const toSq = highlightUci ? highlightUci.slice(2, 4) : "";
+      const hlClass = isPreview ? "preview-move" : "last-move";
+
+      boardEl.innerHTML = "";
+      for (let vr = 0; vr < 8; vr++) {
+        for (let vc = 0; vc < 8; vc++) {
+          const r = flipped ? 7 - vr : vr;
+          const c = flipped ? 7 - vc : vc;
+          const sqName = FILES[c] + (8 - r);
+          const div = document.createElement("div");
+          div.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+          if (sqName === fromSq || sqName === toSq) div.classList.add(hlClass);
+
+          if (vr === 7) {
+            const cf = document.createElement("span");
+            cf.className = "coord-f";
+            cf.textContent = FILES[c];
+            div.appendChild(cf);
+          }
+          if (vc === 0) {
+            const cr = document.createElement("span");
+            cr.className = "coord-r";
+            cr.textContent = String(8 - r);
+            div.appendChild(cr);
+          }
+          const pc = grid[r][c];
+          if (pc && PIECE_FILE[pc]) {
+            const img = document.createElement("img");
+            img.className = "piece-img";
+            img.src = `/pieces/${PIECE_FILE[pc]}.svg`;
+            img.alt = pc;
+            img.draggable = false;
+            div.appendChild(img);
+          }
+          boardEl.appendChild(div);
+        }
+      }
+    }
+
+    function renderArrows(frame) {
+      const svg = document.getElementById("arrowLayer");
+      if (!showArrows || lockedPreview) {
+        svg.innerHTML = "";
+        return;
+      }
+      const cands = frame.explanation?.candidates || [];
+      if (!cands.length) {
+        svg.innerHTML = "";
+        return;
+      }
+      // Draw lower-probability arrows first so top-probability / hovered arrows sit cleanly on top
+      const ordered = [...cands].sort((a, b) => {
+        if (a.uci === hoveredArrowUci) return 1;
+        if (b.uci === hoveredArrowUci) return -1;
+        return a.prob - b.prob;
+      });
+
+      let defs = `<defs>`;
+      for (const [grade, col] of Object.entries(GRADE_COLOR)) {
+        defs += `
+          <marker id="ah-${grade}" markerWidth="4.2" markerHeight="4.2" refX="2.8" refY="2.1" orient="auto">
+            <polygon points="0 0, 4.2 2.1, 0 4.2" fill="${col}" />
+          </marker>`;
+      }
+      defs += `</defs>`;
+
+      let body = "";
+      for (const c of ordered) {
+        if (!c.uci || c.uci.length < 4) continue;
+        const p1 = sqCenter(c.uci.slice(0, 2));
+        const p2 = sqCenter(c.uci.slice(2, 4));
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+
+        // Shorten ends slightly so arrows start from piece center and point neatly into target square
+        const sx = p1.x + ux * 18;
+        const sy = p1.y + uy * 18;
+        const ex = p2.x - ux * 24;
+        const ey = p2.y - uy * 24;
+
+        const isHiddenBest = c.is_sf_best && c.prob < 0.08;
+        const width = isHiddenBest ? 7 : Math.max(5.5, Math.min(20, 4.5 + c.prob * 26));
+        const isHovered = hoveredArrowUci === c.uci;
+        const op = hoveredArrowUci ? (isHovered ? 0.96 : 0.16) : (isHiddenBest ? 0.88 : 0.76);
+        const col = GRADE_COLOR[c.grade] || "#16a34a";
+        const dash = isHiddenBest ? `stroke-dasharray="12,8"` : "";
+
+        body += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"
+          stroke="${col}" stroke-width="${width.toFixed(1)}" stroke-linecap="round"
+          ${dash} opacity="${op}" marker-end="url(#ah-${c.grade})" />`;
+
+        // Probability badge near 62% along the shaft
+        if (c.prob >= 0.05 || isHiddenBest || isHovered) {
+          const lx = p1.x + dx * 0.60;
+          const ly = p1.y + dy * 0.60;
+          const label = isHiddenBest ? `SF ${Math.max(1, Math.round(c.prob * 100))}%` : `${Math.round(c.prob * 100)}%`;
+          const bw = isHiddenBest ? 52 : 34;
+          body += `
+            <g opacity="${hoveredArrowUci ? (isHovered ? 1 : 0.2) : 0.94}">
+              <rect x="${(lx - bw/2).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="${bw}" height="22" rx="5"
+                fill="#ffffff" stroke="${col}" stroke-width="2" />
+              <text x="${lx.toFixed(1)}" y="${(ly + 4.5).toFixed(1)}" text-anchor="middle"
+                font-size="13" font-weight="700" font-family="-apple-system,sans-serif" fill="#161a17">${label}</text>
+            </g>`;
+        }
+      }
+      svg.innerHTML = defs + body;
+    }
+
+    function showPreview(fen, moveUci, label, lock = false) {
+      if (lock) lockedPreview = { fen, moveUci, label };
+      renderBoard(fen, moveUci, true);
+      document.getElementById("arrowLayer").innerHTML = "";
+      document.getElementById("previewText").textContent = label;
+      document.getElementById("previewBanner").classList.add("show");
+    }
+
+    function exitPreview(force = false) {
+      if (lockedPreview && !force) return;
+      lockedPreview = null;
+      document.getElementById("previewBanner").classList.remove("show");
+      document.querySelectorAll(".mv-chip.active").forEach(el => el.classList.remove("active"));
+      const f = getActiveFrame();
+      if (f) {
+        renderBoard(f.fen, f.prev_move_uci || "", false);
+        renderArrows(f);
+      }
+    }
+
+    function renderWaterfall(frame) {
+      const exp = frame.explanation;
+      const pill = document.getElementById("driverPill");
+      const note = document.getElementById("driverNote");
+      const tbl = document.getElementById("wfTable");
+
+      if (!exp || !exp.waterfall) {
+        pill.textContent = "—";
+        note.textContent = "";
+        tbl.innerHTML = "";
+        return;
+      }
+
+      const wf = exp.waterfall;
+      const tag = exp.driver_tag || "Aligned";
+      pill.textContent = tag;
+      pill.className = "driver-pill"
+        + (tag.includes("trap") || tag.includes("Clock") ? " crit" : (tag !== "Aligned" ? " warn" : ""));
+      note.textContent = exp.driver_summary || "";
+
+      const rows = [
+        { label: "SF 19 Baseline", type: "base", val: wf.sf_exp * 100 },
+        { label: "Board practicality (eq. Elo)", type: "delta", val: wf.board_delta * 100, muted: false },
+        { label: "Rating gap (Elo)", type: "delta", val: ((!useClocks && typeof wf.elo_delta_board_only === "number") ? wf.elo_delta_board_only : wf.elo_delta) * 100, muted: false },
+        { label: "Clock pressure", type: "delta", val: wf.clock_delta * 100, muted: !useClocks },
+        {
+          label: useClocks ? "HumanFish (With Time)" : "HumanFish (Board Only)",
+          type: "total",
+          val: (useClocks ? wf.with_time_exp : wf.actual_elo_board_exp) * 100
+        }
+      ];
+
+      tbl.innerHTML = "";
+      for (const r of rows) {
+        const div = document.createElement("div");
+        div.className = "wf-row" + (r.type === "total" ? " total" : "") + (r.muted ? " muted" : "");
+        let barHtml = "";
+        let valText = "";
+        if (r.type === "base" || r.type === "total") {
+          const pct = Math.max(0, Math.min(100, r.val));
+          barHtml = `<div class="wf-bar-wrap"><div class="wf-zero"></div><div class="wf-fill base" style="width:${pct.toFixed(1)}%"></div></div>`;
+          valText = `${r.val.toFixed(1)}%`;
+        } else {
+          // Scale ±35pp to half-bar width (50%)
+          const mag = Math.min(50, (Math.abs(r.val) / 35.0) * 50.0);
+          const cls = r.val >= 0 ? "pos" : "neg";
+          barHtml = `<div class="wf-bar-wrap"><div class="wf-zero"></div><div class="wf-fill ${cls}" style="width:${mag.toFixed(1)}%"></div></div>`;
+          valText = r.muted ? "off" : `${r.val >= 0 ? "+" : ""}${r.val.toFixed(1)} pp`;
+        }
+        div.innerHTML = `<span>${r.label}</span>${barHtml}<span class="wf-val">${valText}</span>`;
+        tbl.appendChild(div);
+      }
+    }
+
+    function renderLines(frame) {
+      const list = document.getElementById("lineList");
+      const lines = frame.explanation?.lines;
+      list.innerHTML = "";
+      if (!lines) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--muted)">Lines available on preloaded game moves.</div>`;
+        return;
+      }
+
+      const defs = [
+        { key: "sf_pv", isTrap: false },
+        { key: "human_line", isTrap: (lines.human_line?.label || "").startsWith("Tempting") },
+        { key: "lc0_pv", isTrap: false },
+      ];
+
+      for (const d of defs) {
+        const ln = lines[d.key];
+        if (!ln || !ln.steps || !ln.steps.length) continue;
+        const row = document.createElement("div");
+        row.className = "line-row";
+        const head = document.createElement("div");
+        head.className = "line-head";
+        head.innerHTML = `<span>${ln.label}</span><span class="line-cp">${fmtCp(ln.cp_white)}</span>`;
+        row.appendChild(head);
+
+        const chips = document.createElement("div");
+        chips.className = "chips";
+        let moveNo = frame.fullmove;
+        let isW = frame.turn === "white";
+        const trail = [];
+
+        ln.steps.forEach((st, idx) => {
+          const prefix = isW ? `${moveNo}.` : (idx === 0 ? `${moveNo}...` : "");
+          const txt = `${prefix}${st.san}`;
+          trail.push(txt);
+          const previewLabel = `${ln.label.split("(")[0].trim()}: ${trail.join(" ")}`;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mv-chip" + (d.isTrap && idx === 0 ? " trap" : "");
+          btn.textContent = txt;
+          btn.onmouseenter = () => { if (!lockedPreview) showPreview(st.fen, st.uci, previewLabel, false); };
+          btn.onmouseleave = () => { if (!lockedPreview) exitPreview(false); };
+          btn.onclick = () => {
+            document.querySelectorAll(".mv-chip.active").forEach(el => el.classList.remove("active"));
+            btn.classList.add("active");
+            showPreview(st.fen, st.uci, previewLabel, true);
+          };
+          chips.appendChild(btn);
+
+          if (!isW) moveNo += 1;
+          isW = !isW;
+        });
+
+        row.appendChild(chips);
+        list.appendChild(row);
+      }
+    }
+
+    function renderCandidates(frame) {
+      const tbl = document.getElementById("candTable");
+      tbl.innerHTML = "";
+      const cands = frame.explanation?.candidates;
+      if (!cands || !cands.length) {
+        // Fallback simple list from diagnostics
+        for (const mv of frame.diagnostics?.top_human_moves || []) {
+          const pct = Math.round(mv.prob * 100);
+          const r = document.createElement("div");
+          r.className = "cand-row";
+          r.innerHTML = `<span class="cand-move">${mv.san}</span><div class="cand-bar-bg"><div class="cand-bar-fill best" style="width:${pct}%"></div></div><span>${pct}%</span><span>—</span><span>—</span><span></span>`;
+          tbl.appendChild(r);
+        }
+        return;
+      }
+
+      for (const c of cands) {
+        const pct = Math.round(c.prob * 100);
+        const dropPP = Math.round(c.drop_mover * 100);
+        const dropText = c.is_sf_best ? "best" : (dropPP <= 1 ? "0 pp" : `-${dropPP} pp`);
+        const row = document.createElement("div");
+        row.className = "cand-row";
+        if (typeof c.raw_dsc_prob === "number" && Math.abs(c.prob - c.raw_dsc_prob) >= 0.04) {
+          row.title = `Calibrated with clock: ${pct}% (${Math.round(c.raw_dsc_prob * 100)}% 1-ply DSC-150M intuition)`;
+        }
+        row.innerHTML = `
+          <span class="cand-move">
+            <span class="grade-dot ${c.grade}"></span>
+            <span>${c.san}${c.is_sf_best ? "*" : ""}${c.is_played ? "!" : ""}</span>
+          </span>
+          <div class="cand-bar-bg"><div class="cand-bar-fill ${c.grade}" style="width:${Math.max(3, pct)}%"></div></div>
+          <span style="text-align:right">${pct}%</span>
+          <span style="text-align:right;font-family:ui-monospace,monospace">${fmtCp(c.cp_white)}</span>
+          <span class="drop-tag ${c.grade}">${dropText}</span>
+          <span></span>
+        `;
+
+        row.onmouseenter = () => {
+          hoveredArrowUci = c.uci;
+          renderArrows(frame);
+        };
+        row.onmouseleave = () => {
+          hoveredArrowUci = null;
+          renderArrows(frame);
+        };
+        row.onclick = () => {
+          showPreview(c.after_fen, c.uci, `After ${c.san} (${pct}% GM prob, SF ${fmtCp(c.cp_white)})`, true);
+        };
+
+        if (c.grade !== "best" && c.refutation && c.refutation.length) {
+          const rb = document.createElement("button");
+          rb.type = "button";
+          rb.className = "refute-btn";
+          rb.textContent = "Refute";
+          rb.title = `Preview Stockfish refutation: ${c.refutation.map(x => x.san).join(" ")}`;
+          rb.onclick = (ev) => {
+            ev.stopPropagation();
+            const rStep = c.refutation[0];
+            showPreview(rStep.fen, rStep.uci, `Refutation: ${c.san} → ${rStep.san} (SF ${fmtCp(c.cp_white)})`, true);
+          };
+          row.lastElementChild.appendChild(rb);
+        }
+        tbl.appendChild(row);
+      }
+    }
+
+    function renderPlayers(frame, meta) {
+      const diag = frame.diagnostics;
+      const wInfo = { name: meta.white, elo: meta.white_elo, clk: diag.clk_white_s, color: "w", active: frame.turn === "white" };
+      const bInfo = { name: meta.black, elo: meta.black_elo, clk: diag.clk_black_s, color: "b", active: frame.turn === "black" };
+      const top = flipped ? wInfo : bInfo;
+      const bot = flipped ? bInfo : wInfo;
+
+      function apply(prefix, info) {
+        document.getElementById(prefix + "Dot").className = "color-dot " + info.color;
+        document.getElementById(prefix + "Name").textContent = info.name;
+        document.getElementById(prefix + "Elo").textContent = `(${info.elo})`;
+        const el = document.getElementById(prefix + "Clock");
+        el.textContent = fmtClock(info.clk);
+        el.className = "clock-pill"
+          + (useClocks && info.clk < 180 ? " low" : "")
+          + (useClocks && info.active ? " active" : "")
+          + (!useClocks ? " muted-clock" : "");
+      }
+      apply("top", top);
+      apply("bot", bot);
+    }
+
+    function renderEval(frame, meta) {
+      lockedPreview = null;
+      document.getElementById("previewBanner").classList.remove("show");
+
+      const sf = frame.stockfish;
+      const hu = getActiveHuman(frame);
+      const diag = frame.diagnostics;
+
+      // SF bar (invert if flipped!)
+      const sfWhitePct = Math.max(2, Math.min(98, sf.expected_score * 100));
+      const sfTopPct = flipped ? sfWhitePct : (100 - sfWhitePct);
+      document.getElementById("sfTop").style.height = sfTopPct + "%";
+      document.getElementById("sfBot").style.height = (100 - sfTopPct) + "%";
+      document.getElementById("sfTop").className = "seg " + (flipped ? "seg-white" : "seg-black");
+      document.getElementById("sfBot").className = "seg " + (flipped ? "seg-black" : "seg-white");
+      document.getElementById("sfCp").textContent = fmtCp(sf.cp_white);
+
+      // Human 3-segment W/D/L bar
+      const pW = hu.white * 100;
+      const pD = hu.draw * 100;
+      const pB = hu.black * 100;
+      const elTop = document.getElementById("hBlack");
+      const elMid = document.getElementById("hDraw");
+      const elBot = document.getElementById("hWhite");
+      if (!flipped) {
+        elTop.className = "seg seg-black"; elTop.style.height = pB + "%"; elTop.textContent = pB >= 9 ? `${Math.round(pB)}%` : "";
+        elMid.style.height = pD + "%"; elMid.textContent = pD >= 9 ? `${Math.round(pD)}%` : "";
+        elBot.className = "seg seg-white"; elBot.style.height = pW + "%"; elBot.textContent = pW >= 9 ? `${Math.round(pW)}%` : "";
+      } else {
+        elTop.className = "seg seg-white"; elTop.style.height = pW + "%"; elTop.textContent = pW >= 9 ? `${Math.round(pW)}%` : "";
+        elMid.style.height = pD + "%"; elMid.textContent = pD >= 9 ? `${Math.round(pD)}%` : "";
+        elBot.className = "seg seg-black"; elBot.style.height = pB + "%"; elBot.textContent = pB >= 9 ? `${Math.round(pB)}%` : "";
+      }
+      document.getElementById("hExp").textContent = `${Math.round(hu.expected_score * 100)}%`;
+
+      document.getElementById("mWhite").textContent = `${pW.toFixed(1)}%`;
+      document.getElementById("mDraw").textContent = `${pD.toFixed(1)}%`;
+      document.getElementById("mBlack").textContent = `${pB.toFixed(1)}%`;
+
+      // Danger badge
+      const reg = diag.expected_regret_mover || 0;
+      const badge = document.getElementById("dangerBadge");
+      const side = frame.turn === "white" ? "White" : "Black";
+      if (reg >= 0.05 || (diag.p_human_blunder_08 || 0) >= 0.25) {
+        badge.className = "danger-badge danger-high";
+        badge.textContent = `Critical for ${side}`;
+      } else if (reg >= 0.02 || (diag.sf_gap_1_2 || 0) >= 0.08) {
+        badge.className = "danger-badge danger-med";
+        badge.textContent = `Tricky for ${side}`;
+      } else {
+        badge.className = "danger-badge danger-low";
+        badge.textContent = "Calm";
+      }
+
+      // Opposite / large divergence alert
+      const sfD = sf.expected_score - 0.5;
+      const huD = hu.expected_score - 0.5;
+      const oppDir = (sfD > 0.03 && huD < -0.015) || (sfD < -0.03 && huD > 0.015);
+      const gapPP = Math.abs(sfD - huD) * 100;
+      const divEl = document.getElementById("divPill");
+      if (oppDir) {
+        const sfSide = sfD > 0 ? "White" : "Black";
+        const huSide = huD > 0 ? "White" : "Black";
+        divEl.textContent = `Opposite direction: SF 19 favors ${sfSide} (${Math.round(sf.expected_score*100)}%), HumanFish favors ${huSide} (${Math.round(hu.expected_score*100)}%)`;
+        divEl.className = "div-pill show opp";
+      } else if (gapPP >= 20) {
+        divEl.textContent = `Divergence: ${gapPP.toFixed(0)} pp gap (SF 19 ${Math.round(sf.expected_score*100)}% vs HumanFish ${Math.round(hu.expected_score*100)}%)`;
+        divEl.className = "div-pill show";
+      } else {
+        divEl.className = "div-pill";
+      }
+
+      renderPlayers(frame, meta);
+      renderWaterfall(frame);
+      renderLines(frame);
+      renderCandidates(frame);
+      renderBoard(frame.fen, frame.prev_move_uci || "", false);
+      renderArrows(frame);
+
+      // Sync What-If sliders
+      document.getElementById("wiClkW").value = Math.min(5400, Math.max(10, Math.round(diag.clk_white_s)));
+      document.getElementById("wiClkB").value = Math.min(5400, Math.max(10, Math.round(diag.clk_black_s)));
+      document.getElementById("wiClkWVal").textContent = fmtShortTime(diag.clk_white_s);
+      document.getElementById("wiClkBVal").textContent = fmtShortTime(diag.clk_black_s);
+
+      document.getElementById("moveIndicator").textContent = `${frame.fullmove}${frame.turn === "white" ? "." : "..."} ${frame.played_san || ""}`;
+    }
+
+    function renderSparkline(frames) {
+      const svg = document.getElementById("sparkline");
+      if (!frames.length) { svg.innerHTML = ""; return; }
+      const W = 420, H = 76;
+      const xFor = i => (frames.length === 1 ? W / 2 : (i / (frames.length - 1)) * (W - 14) + 7);
+      const yFor = exp => (1 - exp) * (H - 12) + 6;
+      const sfPts = frames.map((f, i) => `${xFor(i).toFixed(1)},${yFor(f.stockfish.expected_score).toFixed(1)}`).join(" ");
+      const huPts = frames.map((f, i) => `${xFor(i).toFixed(1)},${yFor(getActiveHuman(f).expected_score).toFixed(1)}`).join(" ");
+      const cx = xFor(currentIdx);
+
+      let divMarks = "";
+      frames.forEach((f, i) => {
+        const sfD = f.stockfish.expected_score - 0.5;
+        const huD = getActiveHuman(f).expected_score - 0.5;
+        const opp = (sfD > 0.03 && huD < -0.015) || (sfD < -0.03 && huD > 0.015);
+        const bigGap = Math.abs(sfD - huD) >= 0.22;
+        if (opp || bigGap) {
+          const x = xFor(i).toFixed(1);
+          const y1 = yFor(f.stockfish.expected_score).toFixed(1);
+          const y2 = yFor(getActiveHuman(f).expected_score).toFixed(1);
+          const col = opp ? "#dc2626" : "#d97706";
+          divMarks += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="${opp ? 1.8 : 1.1}" opacity="0.65" />`;
+          if (opp) divMarks += `<circle cx="${x}" cy="${y2}" r="2.8" fill="#dc2626" />`;
+        }
+      });
+
+      svg.innerHTML = `
+        <line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="#d6dbd4" stroke-dasharray="3,3" />
+        ${divMarks}
+        <polyline fill="none" stroke="#8b9690" stroke-width="1.6" points="${sfPts}" />
+        <polyline fill="none" stroke="#15803d" stroke-width="2.2" points="${huPts}" />
+        <line x1="${cx}" y1="2" x2="${cx}" y2="${H-2}" stroke="#161a17" stroke-width="1.3" />
+      `;
+    }
+
+    function updateLiveJumpBtn() {
+      const btn = document.getElementById("btnJumpLive");
+      const tr = traces[currentGame];
+      if (tr && tr.meta && tr.meta.is_live && tr.frames.length > 0 && currentIdx < tr.frames.length - 1) {
+        const lastF = tr.frames[tr.frames.length - 1];
+        btn.textContent = `Jump to Live (${lastF.fullmove}${lastF.turn === "white" ? "." : "..."})`;
+        btn.classList.add("show");
+      } else {
+        btn.classList.remove("show");
+      }
+    }
+
+    function loadGame(gIdx, jumpToEnd = false) {
+      currentGame = gIdx;
+      liveOverrideFrame = null;
+      const tr = traces[gIdx];
+      if (!tr) return;
+      const m = tr.meta;
+      document.getElementById("wiEloW").value = m.white_elo;
+      document.getElementById("wiEloB").value = m.black_elo;
+      document.getElementById("wiEloWVal").textContent = m.white_elo;
+      document.getElementById("wiEloBVal").textContent = m.black_elo;
+      const startIdx = (jumpToEnd || m.is_live) ? Math.max(0, tr.frames.length - 1) : 0;
+      liveAutoFollow = Boolean(m.is_live && startIdx === tr.frames.length - 1);
+      showFrame(startIdx);
+    }
+
+    function showFrame(idx) {
+      const tr = traces[currentGame];
+      if (!tr || !tr.frames.length) return;
+      liveOverrideFrame = null;
+      hoveredArrowUci = null;
+      currentIdx = Math.max(0, Math.min(tr.frames.length - 1, idx));
+      if (tr.meta && tr.meta.is_live) {
+        liveAutoFollow = (currentIdx === tr.frames.length - 1);
+      }
+      renderEval(tr.frames[currentIdx], tr.meta);
+      renderSparkline(tr.frames);
+      updateLiveJumpBtn();
+    }
+
+    function formatGameOption(m) {
+      if (m.is_live) {
+        const tag = m.ongoing ? "LIVE" : "WCC";
+        return `${tag} • WCC 2026 ${m.round_name}: ${m.white} (${m.white_elo}) vs ${m.black} (${m.black_elo}) [${m.result}]`;
+      }
+      const tcTag = m.tc_category ? m.tc_category[0].toUpperCase() + m.tc_category.slice(1) : "";
+      const divTag = m.opp_sign_plies > 0 ? ` • ${m.opp_sign_plies} opposite` : "";
+      return `${m.white} (${m.white_elo}) vs ${m.black} (${m.black_elo}) [${m.result}] (${tcTag}${divTag})`;
+    }
+
+    function rebuildGameSelect(selectedIdx) {
+      const sel = document.getElementById("gameSelect");
+      sel.innerHTML = "";
+      traces.forEach((tr, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = formatGameOption(tr.meta);
+        sel.appendChild(opt);
+      });
+      sel.value = String(selectedIdx);
+    }
+
+    function updateLiveBadge(liveTr) {
+      const badge = document.getElementById("liveBadge");
+      const txt = document.getElementById("liveBadgeText");
+      if (!liveTr || !liveTr.meta) { badge.classList.remove("show"); return; }
+      const m = liveTr.meta;
+      const mvNum = Math.floor((m.total_plies || 0) / 2) + 1;
+      txt.textContent = m.ongoing
+        ? `LIVE • WCC ${m.round_name} (Move ${mvNum})`
+        : `WCC ${m.round_name} [${m.result}]`;
+      badge.classList.add("show");
+    }
+
+    async function pollLiveWCC() {
+      try {
+        const res = await fetch("/api/live");
+        const liveTr = await res.json();
+        if (!liveTr || !liveTr.frames || !liveTr.frames.length) return;
+        liveBaseFetchedAt = Date.now() / 1000.0;
+        updateLiveBadge(liveTr);
+
+        if (!hasLiveGame) {
+          traces.unshift(liveTr);
+          hasLiveGame = true;
+          const newSel = (currentGame === 0 && currentIdx === 0) ? 0 : currentGame + 1;
+          rebuildGameSelect(newSel);
+          if (newSel === 0) loadGame(0, true);
+          else currentGame = newSel;
+          return;
+        }
+
+        const prevLen = traces[0].frames.length;
+        const prevPly = traces[0].frames[currentIdx]?.ply;
+        traces[0] = liveTr;
+        // Update dropdown label in place
+        const opt0 = document.getElementById("gameSelect").options[0];
+        if (opt0) opt0.textContent = formatGameOption(liveTr.meta);
+
+        if (currentGame === 0) {
+          if (liveAutoFollow) {
+            currentIdx = liveTr.frames.length - 1;
+            if (!lockedPreview && !liveOverrideFrame) {
+              renderEval(liveTr.frames[currentIdx], liveTr.meta);
+              renderSparkline(liveTr.frames);
+            }
+          } else {
+            // Keep viewer pinned to the same ply even if earlier plies were backfilled!
+            if (prevPly !== undefined) {
+              const found = liveTr.frames.findIndex(f => f.ply === prevPly);
+              if (found >= 0) currentIdx = found;
+            }
+            renderSparkline(liveTr.frames);
+          }
+          updateLiveJumpBtn();
+        }
+      } catch (e) {
+        // Silent retry next tick
+      }
+    }
+
+    function tickLiveClock() {
+      if (!hasLiveGame || currentGame !== 0 || liveOverrideFrame || lockedPreview) return;
+      const tr = traces[0];
+      if (!tr || !tr.meta || !tr.meta.ongoing) return;
+      if (currentIdx !== tr.frames.length - 1) return;
+      const f = tr.frames[currentIdx];
+      if (!f || !f.diagnostics) return;
+      const elapsed = Math.max(0, (Date.now() / 1000.0) - liveBaseFetchedAt);
+      const cw = f.turn === "white" ? Math.max(0, f.diagnostics.clk_white_s - elapsed) : f.diagnostics.clk_white_s;
+      const cb = f.turn === "black" ? Math.max(0, f.diagnostics.clk_black_s - elapsed) : f.diagnostics.clk_black_s;
+      const topIsWhite = flipped;
+      document.getElementById("topClock").textContent = fmtClock(topIsWhite ? cw : cb);
+      document.getElementById("botClock").textContent = fmtClock(topIsWhite ? cb : cw);
+    }
+
+    async function recalcLive() {
+      const tr = traces[currentGame];
+      if (!tr) return;
+      const f = tr.frames[currentIdx];
+      const btn = document.getElementById("btnRecalc");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fen: f.fen,
+            white_elo: Number(document.getElementById("wiEloW").value),
+            black_elo: Number(document.getElementById("wiEloB").value),
+            clk_white_s: Number(document.getElementById("wiClkW").value),
+            clk_black_s: Number(document.getElementById("wiClkB").value),
+            tc_category: tr.meta.tc_category || "classical",
+            tc_initial_s: tr.meta.tc_initial_s || 5400,
+            tc_increment_s: tr.meta.tc_increment_s || 30,
+            ply: f.ply,
+            include_lines: true
+          })
+        });
+        const data = await res.json();
+        data.played_san = f.played_san;
+        data.prev_move_uci = f.prev_move_uci;
+        data.ply = f.ply;
+        if (f.explanation) {
+          if (!data.explanation.candidates || !data.explanation.candidates.length) {
+            data.explanation.candidates = f.explanation.candidates;
+          }
+          if (!data.explanation.lines || !Object.keys(data.explanation.lines).length) {
+            data.explanation.lines = f.explanation.lines;
+          }
+        }
+        liveOverrideFrame = data;
+        renderEval(data, tr.meta);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function init() {
+      lucide.createIcons();
+      const [liveRes, trRes, repRes] = await Promise.all([fetch("/api/live"), fetch("/api/traces"), fetch("/api/report")]);
+      const liveTr = await liveRes.json();
+      traces = await trRes.json();
+      report = await repRes.json();
+      updateHeaderMeta();
+
+      if (liveTr && liveTr.frames && liveTr.frames.length) {
+        traces.unshift(liveTr);
+        hasLiveGame = true;
+        liveBaseFetchedAt = Date.now() / 1000.0;
+        updateLiveBadge(liveTr);
+      }
+
+      const sel = document.getElementById("gameSelect");
+      rebuildGameSelect(0);
+      sel.addEventListener("change", () => loadGame(Number(sel.value)));
+      document.getElementById("liveBadge").onclick = () => {
+        if (hasLiveGame) {
+          sel.value = "0";
+          loadGame(0, true);
+        }
+      };
+      document.getElementById("btnJumpLive").onclick = () => {
+        if (hasLiveGame && currentGame === 0) {
+          showFrame(traces[0].frames.length - 1);
+        }
+      };
+      setInterval(pollLiveWCC, 5000);
+      setInterval(tickLiveClock, 1000);
+      document.getElementById("modeWithClock").onclick = () => setUseClocks(true);
+      document.getElementById("modeNoClock").onclick = () => setUseClocks(false);
+
+      document.getElementById("btnFirst").onclick = () => showFrame(0);
+      document.getElementById("btnPrev").onclick = () => showFrame(currentIdx - 1);
+      document.getElementById("btnNext").onclick = () => showFrame(currentIdx + 1);
+      document.getElementById("btnLast").onclick = () => showFrame((traces[currentGame]?.frames.length || 1) - 1);
+      document.getElementById("btnPlay").onclick = () => {
+        if (playTimer) { clearInterval(playTimer); playTimer = null; return; }
+        playTimer = setInterval(() => {
+          if (currentIdx + 1 >= (traces[currentGame]?.frames.length || 1)) {
+            clearInterval(playTimer); playTimer = null; return;
+          }
+          showFrame(currentIdx + 1);
+        }, 900);
+      };
+      document.getElementById("btnArrows").onclick = () => {
+        showArrows = !showArrows;
+        document.getElementById("btnArrows").classList.toggle("on", showArrows);
+        const f = getActiveFrame();
+        if (f) renderArrows(f);
+      };
+      document.getElementById("btnFlip").onclick = () => {
+        flipped = !flipped;
+        const tr = traces[currentGame];
+        const f = getActiveFrame();
+        if (tr && f) renderEval(f, tr.meta);
+      };
+      document.getElementById("btnExitPreview").onclick = () => exitPreview(true);
+      document.getElementById("btnMaxDiv").onclick = () => {
+        const tr = traces[currentGame];
+        if (!tr || !tr.frames.length) return;
+        let bestIdx = 0, bestScore = -1;
+        tr.frames.forEach((f, i) => {
+          const sfD = f.stockfish.expected_score - 0.5;
+          const huD = getActiveHuman(f).expected_score - 0.5;
+          const opp = (sfD > 0.03 && huD < -0.015) || (sfD < -0.03 && huD > 0.015);
+          const sc = (opp ? 2.0 : 0.0) + Math.abs(sfD - huD);
+          if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+        });
+        showFrame(bestIdx);
+      };
+      document.getElementById("sparkline").onclick = (e) => {
+        const tr = traces[currentGame];
+        if (!tr || !tr.frames.length) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const frac = (e.clientX - rect.left) / rect.width;
+        showFrame(Math.round(frac * (tr.frames.length - 1)));
+      };
+      ["wiClkW", "wiClkB"].forEach(id => {
+        document.getElementById(id).oninput = (e) => {
+          document.getElementById(id + "Val").textContent = fmtShortTime(Number(e.target.value));
+        };
+      });
+      ["wiEloW", "wiEloB"].forEach(id => {
+        document.getElementById(id).oninput = (e) => {
+          document.getElementById(id + "Val").textContent = e.target.value;
+        };
+      });
+      document.getElementById("btnRecalc").onclick = recalcLive;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") exitPreview(true);
+        if (e.key === "ArrowLeft") showFrame(currentIdx - 1);
+        if (e.key === "ArrowRight") showFrame(currentIdx + 1);
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const qW = (params.get("white") || "").toLowerCase();
+      const qB = (params.get("black") || "").toLowerCase();
+      const qPly = params.get("ply") ? Number(params.get("ply")) : null;
+      let startGame = 0;
+      if (qW || qB) {
+        const found = traces.findIndex(t =>
+          (!qW || (t.meta.white || "").toLowerCase().includes(qW)) &&
+          (!qB || (t.meta.black || "").toLowerCase().includes(qB))
+        );
+        if (found >= 0) startGame = found;
+      }
+      if (traces.length) {
+        sel.value = String(startGame);
+        loadGame(startGame);
+        if (qPly !== null && !Number.isNaN(qPly)) {
+          const fi = traces[startGame].frames.findIndex(f => f.ply === qPly);
+          if (fi >= 0) showFrame(fi);
+        }
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
